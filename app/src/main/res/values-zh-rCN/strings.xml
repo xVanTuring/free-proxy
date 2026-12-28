@@ -187,4 +187,18 @@
     <string name="lan_share_no_address">当前未连接局域网</string>
     <string name="lan_share_inactive">连接 VPN 后开始共享</string>
     <string name="lan_share_summary_on">已开启 · 端口 %1$d</string>
+
+    <!-- Updates -->
+    <string name="update_check">检查更新</string>
+    <string name="update_checking">正在检查…</string>
+    <string name="update_up_to_date">已是最新版本</string>
+    <string name="update_failed">检查失败，点击重试</string>
+    <string name="update_auto">自动检查更新</string>
+    <string name="update_auto_desc">打开应用时向 GitHub 查询，每天最多一次，不会自动下载</string>
+    <string name="update_available_title">发现新版本 %1$s</string>
+    <string name="update_available_text">当前版本为 %1$s。可前往 GitHub 发布页下载新版本。</string>
+    <string name="update_open_page">前往下载</string>
+    <string name="update_ignore">忽略此版本</string>
+    <string name="update_later">以后再说</string>
+    <string name="update_no_browser">没有找到浏览器，请访问 %1$s</string>
 </resources>

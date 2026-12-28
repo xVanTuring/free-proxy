@@ -109,6 +109,11 @@ data class AppSettings(
     /** 用户名留空表示不要求认证。 */
     val lanShareUsername: String = "",
     val lanSharePassword: String = "",
+    val autoCheckUpdate: Boolean = true,
+    /** 上次成功检查更新的时间（毫秒时间戳）。 */
+    val lastUpdateCheck: Long = 0,
+    /** 用户选择忽略的版本，自动检查不再提示它。 */
+    val ignoredUpdateVersion: String = "",
 )
 
 /** 应用列表条目（运行时从 PackageManager 读取，不做持久化）。 */

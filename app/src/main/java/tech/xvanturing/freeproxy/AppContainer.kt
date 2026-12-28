@@ -3,6 +3,7 @@ package tech.xvanturing.freeproxy
 import android.content.Context
 import tech.xvanturing.freeproxy.data.AppListRepository
 import tech.xvanturing.freeproxy.data.ProxyRepository
+import tech.xvanturing.freeproxy.data.UpdateChecker
 
 /**
  * 极简依赖容器。
@@ -17,6 +18,13 @@ object AppContainer {
     val proxyRepository: ProxyRepository by lazy { ProxyRepository(appContext) }
 
     val appListRepository: AppListRepository by lazy { AppListRepository(appContext) }
+
+    val updateChecker: UpdateChecker by lazy {
+        val version = runCatching {
+            appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName
+        }.getOrNull().orEmpty()
+        UpdateChecker(version)
+    }
 
     fun init(context: Context) {
         appContext = context.applicationContext

@@ -23,7 +23,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -32,6 +31,7 @@ import tech.xvanturing.freeproxy.R
 import tech.xvanturing.freeproxy.data.model.AppRoutingMode
 import tech.xvanturing.freeproxy.data.model.ThemeMode
 import tech.xvanturing.freeproxy.ui.MainViewModel
+import tech.xvanturing.freeproxy.ui.UpdateState
 import tech.xvanturing.freeproxy.ui.components.FreeProxyTextField
 import tech.xvanturing.freeproxy.ui.components.SectionTitle
 import tech.xvanturing.freeproxy.ui.components.SettingRow
@@ -48,17 +48,11 @@ fun SettingsScreen(
     onOpenLanShare: () -> Unit,
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
-    val context = LocalContext.current
+    val updateState by viewModel.updateState.collectAsStateWithLifecycle()
 
     var showThemeDialog by remember { mutableStateOf(false) }
     var showDnsDialog by remember { mutableStateOf(false) }
     var showMtuDialog by remember { mutableStateOf(false) }
-
-    val versionName = remember {
-        runCatching {
-            context.packageManager.getPackageInfo(context.packageName, 0).versionName
-        }.getOrNull().orEmpty()
-    }
 
     ResponsiveContainer {
     Column(modifier = Modifier.fillMaxSize()) {
@@ -155,7 +149,25 @@ fun SettingsScreen(
         )
         SettingRow(
             title = stringResource(R.string.settings_version),
-            subtitle = versionName,
+            subtitle = viewModel.appVersion,
+        )
+        SettingRow(
+            title = stringResource(R.string.update_check),
+            subtitle = when (val state = updateState) {
+                UpdateState.Idle -> null
+                UpdateState.Checking -> stringResource(R.string.update_checking)
+                UpdateState.UpToDate -> stringResource(R.string.update_up_to_date)
+                UpdateState.Failed -> stringResource(R.string.update_failed)
+                is UpdateState.Available ->
+                    stringResource(R.string.update_available_title, state.version)
+            },
+            onClick = viewModel::checkForUpdate,
+        )
+        SwitchRow(
+            title = stringResource(R.string.update_auto),
+            subtitle = stringResource(R.string.update_auto_desc),
+            checked = settings.autoCheckUpdate,
+            onCheckedChange = viewModel::setAutoCheckUpdate,
         )
         SettingRow(
             title = stringResource(R.string.settings_reset),

@@ -191,4 +191,18 @@
     <string name="lan_share_no_address">Not connected to a local network</string>
     <string name="lan_share_inactive">Connect the VPN to start sharing</string>
     <string name="lan_share_summary_on">On · port %1$d</string>
+
+    <!-- Updates -->
+    <string name="update_check">Check for updates</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_up_to_date">You have the latest version</string>
+    <string name="update_failed">Check failed. Tap to try again.</string>
+    <string name="update_auto">Check for updates automatically</string>
+    <string name="update_auto_desc">Asks GitHub at most once a day when the app is opened. Nothing is downloaded.</string>
+    <string name="update_available_title">Version %1$s is available</string>
+    <string name="update_available_text">You have version %1$s. You can download the new version from the GitHub releases page.</string>
+    <string name="update_open_page">Open page</string>
+    <string name="update_ignore">Ignore this version</string>
+    <string name="update_later">Later</string>
+    <string name="update_no_browser">No browser found. Visit %1$s</string>
 </resources>

@@ -35,6 +35,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -42,6 +45,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import tech.xvanturing.freeproxy.R
+import tech.xvanturing.freeproxy.ui.components.UpdateDialog
 import tech.xvanturing.freeproxy.ui.components.isWideLayout
 import tech.xvanturing.freeproxy.ui.screens.AppsScreen
 import tech.xvanturing.freeproxy.ui.screens.DnsBlockScreen
@@ -110,6 +114,18 @@ fun FreeProxyRoot(viewModel: MainViewModel) {
                 vpnPermissionLauncher.launch(prepareIntent)
             }
         }
+    }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.autoCheckForUpdate() }
+
+    val updatePrompt by viewModel.updatePrompt.collectAsStateWithLifecycle()
+    updatePrompt?.let { version ->
+        UpdateDialog(
+            version = version,
+            currentVersion = viewModel.appVersion,
+            onIgnore = { viewModel.ignoreUpdate(version) },
+            onDismiss = viewModel::dismissUpdatePrompt,
+        )
     }
 
     val wideLayout = isWideLayout()

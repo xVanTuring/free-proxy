@@ -6,16 +6,25 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import tech.xvanturing.freeproxy.AppContainer
 import tech.xvanturing.freeproxy.data.ProxyRepository
+import tech.xvanturing.freeproxy.data.UpdateChecker
 import tech.xvanturing.freeproxy.data.model.AppSettings
 import tech.xvanturing.freeproxy.data.model.ProxyProfile
 import tech.xvanturing.freeproxy.data.model.ThemeMode
 import tech.xvanturing.freeproxy.vpn.VpnStateHolder
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.io.IOException
 
-class MainViewModel(private val repository: ProxyRepository) : ViewModel() {
+class MainViewModel(
+    private val repository: ProxyRepository,
+    private val updateChecker: UpdateChecker,
+) : ViewModel() {
 
     val profiles: StateFlow<List<ProxyProfile>> = repository.profiles
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT), emptyList())
@@ -27,6 +36,17 @@ class MainViewModel(private val repository: ProxyRepository) : ViewModel() {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT), AppSettings())
 
     val vpnState = VpnStateHolder.state
+
+    val appVersion: String get() = updateChecker.currentVersion
+
+    private val _updateState = MutableStateFlow<UpdateState>(UpdateState.Idle)
+    val updateState = _updateState.asStateFlow()
+
+    /** 需要弹窗提示的新版本号。 */
+    private val _updatePrompt = MutableStateFlow<String?>(null)
+    val updatePrompt = _updatePrompt.asStateFlow()
+
+    private var updateJob: Job? = null
 
     fun newProfileId(): String = repository.newProfileId()
 
@@ -81,6 +101,54 @@ class MainViewModel(private val repository: ProxyRepository) : ViewModel() {
         it.copy(lanShareUsername = username, lanSharePassword = password)
     }
 
+    fun setAutoCheckUpdate(enabled: Boolean) = update { it.copy(autoCheckUpdate = enabled) }
+
+    /** 应用回到前台时调用：每天最多成功检查一次，失败时不打扰用户。 */
+    fun autoCheckForUpdate() {
+        if (updateJob?.isActive == true) return
+        updateJob = viewModelScope.launch {
+            val current = repository.settings.first()
+            val elapsed = System.currentTimeMillis() - current.lastUpdateCheck
+            if (!current.autoCheckUpdate || elapsed in 0 until UPDATE_CHECK_INTERVAL) return@launch
+            val version = try {
+                fetchUpdate()
+            } catch (_: IOException) {
+                return@launch
+            }
+            if (version != null && version != current.ignoredUpdateVersion) _updatePrompt.value = version
+        }
+    }
+
+    /** 用户手动检查：结果总会显示，忽略过的版本也会再次提示。 */
+    fun checkForUpdate() {
+        updateJob?.cancel()
+        _updateState.value = UpdateState.Checking
+        updateJob = viewModelScope.launch {
+            try {
+                _updatePrompt.value = fetchUpdate()
+            } catch (_: IOException) {
+                _updateState.value = UpdateState.Failed
+            }
+        }
+    }
+
+    private suspend fun fetchUpdate(): String? {
+        val version = updateChecker.findNewerVersion()
+        _updateState.value =
+            if (version == null) UpdateState.UpToDate else UpdateState.Available(version)
+        repository.updateSettings { it.copy(lastUpdateCheck = System.currentTimeMillis()) }
+        return version
+    }
+
+    fun dismissUpdatePrompt() {
+        _updatePrompt.value = null
+    }
+
+    fun ignoreUpdate(version: String) {
+        update { it.copy(ignoredUpdateVersion = version) }
+        dismissUpdatePrompt()
+    }
+
     fun setDnsBlockEnabled(enabled: Boolean) = update { it.copy(dnsBlockEnabled = enabled) }
 
     fun setDnsBlockResponseIp(value: String) = update { it.copy(dnsBlockResponseIp = value) }
@@ -128,6 +196,9 @@ class MainViewModel(private val repository: ProxyRepository) : ViewModel() {
             dnsBlockDomains = it.dnsBlockDomains,
             dnsBlockDomainSources = it.dnsBlockDomainSources,
             dnsBlockResponseIp = it.dnsBlockResponseIp,
+            autoCheckUpdate = it.autoCheckUpdate,
+            lastUpdateCheck = it.lastUpdateCheck,
+            ignoredUpdateVersion = it.ignoredUpdateVersion,
         )
     }
 
@@ -141,9 +212,19 @@ class MainViewModel(private val repository: ProxyRepository) : ViewModel() {
 
     companion object {
         private const val STOP_TIMEOUT = 5_000L
+        private const val UPDATE_CHECK_INTERVAL = 24 * 60 * 60 * 1000L
 
         val Factory = viewModelFactory {
-            initializer { MainViewModel(AppContainer.proxyRepository) }
+            initializer { MainViewModel(AppContainer.proxyRepository, AppContainer.updateChecker) }
         }
     }
+}
+
+/** 检查更新的结果，显示在设置页。 */
+sealed interface UpdateState {
+    data object Idle : UpdateState
+    data object Checking : UpdateState
+    data object UpToDate : UpdateState
+    data object Failed : UpdateState
+    data class Available(val version: String) : UpdateState
 }
