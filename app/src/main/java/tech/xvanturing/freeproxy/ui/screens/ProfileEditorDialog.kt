@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -255,9 +256,12 @@ fun ProfileEditorDialog(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
+                        // 滚动区域必须夹在标题栏和底栏之间，不能铺到它们后面：
+                        // 否则遥控器按“下”时，焦点查找会认为它不在标题栏下方而整块跳过
                         .padding(padding)
+                        .consumeWindowInsets(padding)
                         .imePadding()
+                        .verticalScroll(rememberScrollState())
                         .padding(horizontal = 16.dp)
                         .padding(top = 16.dp, bottom = 24.dp),
                     // 组与组之间拉开，组内字段贴紧，靠间距区分层级而不是靠分隔线

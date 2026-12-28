@@ -40,6 +40,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -67,6 +70,9 @@ fun ProfilesScreen(
     val activeProfile by viewModel.activeProfile.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
+    // 列表铺在悬浮按钮后面，方向键按“上”时系统找不到它，需要显式指定
+    val listFocus = remember { FocusRequester() }
+
     var editing by remember { mutableStateOf<ProxyProfile?>(null) }
     var pendingDelete by remember { mutableStateOf<ProxyProfile?>(null) }
 
@@ -85,7 +91,7 @@ fun ProfilesScreen(
                 EmptyProfiles(modifier = Modifier.padding(listPadding))
             } else {
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.focusRequester(listFocus).fillMaxSize(),
                     contentPadding = listPadding,
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -124,7 +130,8 @@ fun ProfilesScreen(
                     .padding(
                         end = 16.dp,
                         bottom = contentPadding.calculateBottomPadding() + 16.dp,
-                    ),
+                    )
+                    .focusProperties { if (profiles.isNotEmpty()) up = listFocus },
             )
         }
     }
@@ -178,6 +185,9 @@ private fun ProfileCard(
     onDuplicate: () -> Unit,
     onDelete: () -> Unit,
 ) {
+    // 方向键不会从卡片自动进入它内部的按钮，遥控器要靠这里的左右跳转才能编辑和删除
+    val cardFocus = remember { FocusRequester() }
+    val actionsFocus = remember { FocusRequester() }
     Card(
         onClick = onSelect,
         colors = if (selected) {
@@ -188,7 +198,10 @@ private fun ProfileCard(
         } else {
             CardDefaults.cardColors()
         },
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .focusRequester(cardFocus)
+            .focusProperties { right = actionsFocus },
     ) {
         // 窄屏（如 360dp 宽）下一行放不下 Radio + 三个操作按钮 + 地址，
         // 改为两行：首行放选择/名称/操作，次行缩进放地址与协议徽章。
@@ -208,7 +221,12 @@ private fun ProfileCard(
                     Spacer(Modifier.width(8.dp))
                     Badge { Text(stringResource(R.string.profile_in_use)) }
                 }
-                IconButton(onClick = onEdit) {
+                IconButton(
+                    onClick = onEdit,
+                    modifier = Modifier
+                        .focusRequester(actionsFocus)
+                        .focusProperties { left = cardFocus },
+                ) {
                     Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.profile_edit))
                 }
                 IconButton(onClick = onDuplicate) {

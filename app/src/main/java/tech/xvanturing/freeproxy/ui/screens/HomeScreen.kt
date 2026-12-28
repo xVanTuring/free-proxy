@@ -57,6 +57,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -124,10 +127,14 @@ fun HomeScreen(
         },
     )
 
+    // 内容铺在悬浮按钮后面，方向键按“上”时系统找不到它，需要显式指定
+    val contentFocus = remember { FocusRequester() }
+
     ResponsiveContainer {
     Box(modifier = Modifier.fillMaxSize()) {
     Column(
         modifier = Modifier
+            .focusRequester(contentFocus)
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp)
@@ -287,7 +294,8 @@ fun HomeScreen(
             .padding(
                 end = 16.dp,
                 bottom = contentPadding.calculateBottomPadding() + 16.dp,
-            ),
+            )
+            .focusProperties { up = contentFocus },
     )
     }
     }

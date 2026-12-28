@@ -15,6 +15,7 @@ proxy. Apps with no proxy support of their own end up going through it anyway.
 - **Encrypted upstreams**: HTTPS and HTTP/2 encrypt the hop to the proxy with TLS. HTTP/2 (e.g.
   `gost -L http2://:443`) multiplexes every tunnel over one connection. Certificates are verified by
   default; each profile can opt in to untrusted (self-signed) ones
+- **Android TV**: shows up on the TV home screen and can be operated with a remote
 - **Per-app routing**: three modes — all apps / allow list (only the selected ones are proxied) /
   bypass list (the selected ones go direct)
 - **Dark mode**: follow system, force light, force dark, plus Android 12+ dynamic colour
