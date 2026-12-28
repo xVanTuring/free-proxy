@@ -1,4 +1,4 @@
-FreeProxy turns any SOCKS5 or HTTP CONNECT proxy into a system-wide VPN on Android.
+FreeProxy turns any SOCKS5, HTTP CONNECT, HTTPS or HTTP/2 proxy into a system-wide VPN on Android.
 
 Traffic from every app — or only the apps you pick — is captured by VpnService as raw IP packets, reassembled into TCP/UDP sessions in userspace, and forwarded through your upstream proxy. Apps with no proxy support of their own end up going through it anyway.
 
@@ -6,14 +6,18 @@ There is no NDK code and no bundled tun2socks binary: the TCP/IP stack is writte
 
 Features
 
-* Multiple SOCKS5 / HTTP CONNECT profiles, with optional username and password auth
+* Multiple SOCKS5 / HTTP CONNECT / HTTPS / HTTP/2 profiles, with optional username and password auth
 * Connectivity test that performs a real handshake before you save a profile
 * Per-app routing: all apps, an allow list, or a bypass list
+* LAN sharing: let other devices use the active proxy over HTTP / SOCKS5 (TCP only, off by default)
+* DNS blocking by domain or app
 * Live activity log — DNS lookups and every connection, colour-coded, showing the app that opened it and the resolved hostname instead of a bare IP
 * Per-profile DNS mode: resolve through the proxy (private) or directly (fast)
 * Persistent notification with live upload/download counters and a one-tap disconnect
 * Bypass private networks, block IPv6 leaks, stop automatically when the network drops, start on boot
 * Material 3 interface with dynamic colour, light and dark themes, and a tablet layout
+* Android TV support, with remote control navigation
+* Optional update check: asks GitHub at most once a day and never downloads anything
 * English and Simplified Chinese
 
 Known limits

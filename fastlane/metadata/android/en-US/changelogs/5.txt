@@ -1,0 +1,8 @@
+* HTTPS and HTTP/2 upstream proxies
+* LAN sharing: other devices can use the active proxy over HTTP / SOCKS5
+* Android TV: home screen entry and remote control support
+* DNS blocking by domain or app; long-press a log entry to add its domain
+* Switch profiles without reconnecting
+* Log search, app filter, pause and CSV export
+* Update check: links to the release page only, can be turned off
+* Fixed cramped profile cards and a white strip on HyperOS / MIUI

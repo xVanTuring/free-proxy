@@ -1,4 +1,4 @@
-FreeProxy 把 SOCKS5 或 HTTP CONNECT 代理转换成 Android 的系统级 VPN。
+FreeProxy 把 SOCKS5、HTTP CONNECT、HTTPS 或 HTTP/2 代理转换成 Android 的系统级 VPN。
 
 设备上所有应用（或只有你指定的那些）的流量会被 VpnService 捕获成 IP 包，在用户态还原成 TCP / UDP 会话，再经上游代理转发出去 —— 本身不支持代理的应用也能因此走代理。
 
@@ -6,14 +6,18 @@ FreeProxy 把 SOCKS5 或 HTTP CONNECT 代理转换成 Android 的系统级 VPN�
 
 功能
 
-* 多套 SOCKS5 / HTTP CONNECT 配置，支持用户名密码认证
+* 多套 SOCKS5 / HTTP CONNECT / HTTPS / HTTP/2 配置，支持用户名密码认证
 * 保存前可用真实握手做连通性检测
 * 分应用代理：全部应用 / 白名单（仅选中走代理）/ 黑名单（选中的绕过）
+* 局域网共享：其他设备可通过 HTTP / SOCKS5 使用当前代理（仅 TCP，默认关闭）
+* DNS 拦截：按域名或应用拦截
 * 实时活动日志 —— DNS 查询与每条连接按事件着色，标出是哪个应用发起的，并显示域名而不是一串裸 IP
 * 每条配置可单独选择 DNS 解析方式：走代理（隐私）或本地直连（速度）
 * 常驻通知实时显示上下行流量，并可一键断开
 * 绕过内网直连、阻断 IPv6 泄漏、断网自动停止、开机自启
 * Material 3 界面，支持动态取色、深浅色主题与平板布局
+* 支持 Android TV，可用遥控器操作
+* 可选的更新检查：每天最多向 GitHub 查询一次，不会自动下载
 * 中英双语
 
 已知限制
