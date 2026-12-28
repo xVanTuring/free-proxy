@@ -3,6 +3,7 @@ package tech.xvanturing.freeproxy.ui.screens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -89,6 +90,7 @@ fun ProfileEditorDialog(
     var password by remember { mutableStateOf(initial.password) }
     var udpOverSocks by remember { mutableStateOf(initial.udpOverSocks) }
     var dnsMode by remember { mutableStateOf(initial.dnsMode) }
+    var allowInsecureTls by remember { mutableStateOf(initial.allowInsecureTls) }
     var passwordVisible by remember { mutableStateOf(false) }
     var validate by remember { mutableStateOf(false) }
     var testState by remember { mutableStateOf<TestState>(TestState.Idle) }
@@ -108,6 +110,7 @@ fun ProfileEditorDialog(
         password = password,
         udpOverSocks = udpOverSocks,
         dnsMode = dnsMode,
+        allowInsecureTls = allowInsecureTls,
     )
 
     val wide = isWideLayout()
@@ -275,7 +278,7 @@ fun ProfileEditorDialog(
                     )
 
                     EditorSection(stringResource(R.string.profile_type)) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             ProxyType.entries.forEach { candidate ->
                                 FilterChip(
                                     selected = type == candidate,
@@ -328,28 +331,22 @@ fun ProfileEditorDialog(
                             )
                         }
 
+                        if (type.usesTls) {
+                            EditorSwitch(
+                                title = stringResource(R.string.profile_insecure_tls),
+                                hint = stringResource(R.string.profile_insecure_tls_hint),
+                                checked = allowInsecureTls,
+                                onCheckedChange = { allowInsecureTls = it },
+                            )
+                        }
+
                         if (type == ProxyType.SOCKS5) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = stringResource(R.string.profile_udp),
-                                        style = MaterialTheme.typography.bodyLarge,
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.profile_udp_hint),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                                Spacer(Modifier.width(12.dp))
-                                Switch(
-                                    checked = udpOverSocks,
-                                    onCheckedChange = { udpOverSocks = it },
-                                )
-                            }
+                            EditorSwitch(
+                                title = stringResource(R.string.profile_udp),
+                                hint = stringResource(R.string.profile_udp_hint),
+                                checked = udpOverSocks,
+                                onCheckedChange = { udpOverSocks = it },
+                            )
                         }
                     }
 
@@ -412,6 +409,31 @@ fun ProfileEditorDialog(
     }
 }
 
+/** 编辑器里的开关行：标题、说明、右侧开关。 */
+@Composable
+private fun EditorSwitch(
+    title: String,
+    hint: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = title, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = hint,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.width(12.dp))
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
+    }
+}
+
 /** 编辑器里的一组字段：小标题 + 贴紧排列的内容。 */
 @Composable
 private fun EditorSection(
@@ -446,6 +468,7 @@ private fun TestResultLine(text: String, color: Color) {
 private fun defaultPortFor(type: ProxyType): Int = when (type) {
     ProxyType.SOCKS5 -> 1080
     ProxyType.HTTP -> 8080
+    ProxyType.HTTPS, ProxyType.HTTP2 -> 443
 }
 
 /** 连通性检测的界面状态。 */

@@ -33,7 +33,7 @@
     <!-- 配置 -->
     <string name="profiles_title">代理配置</string>
     <string name="profiles_empty">还没有配置</string>
-    <string name="profiles_empty_hint">点击 + 添加 SOCKS5 或 HTTP 代理</string>
+    <string name="profiles_empty_hint">点击 + 添加 SOCKS5、HTTP、HTTPS 或 HTTP/2 代理</string>
     <string name="profile_add">添加配置</string>
     <string name="profile_edit">编辑配置</string>
     <string name="profile_name">名称</string>
@@ -45,6 +45,8 @@
     <string name="profile_password">密码</string>
     <string name="profile_udp">通过 SOCKS5 转发 UDP</string>
     <string name="profile_udp_hint">需要代理支持 UDP ASSOCIATE。关闭时 UDP 将被丢弃，DNS 自动改用 TCP 查询。</string>
+    <string name="profile_insecure_tls">允许不受信任的证书</string>
+    <string name="profile_insecure_tls_hint">用于使用自签名证书的自建代理。流量仍然加密，但网络路径上的其他人可能冒充代理并读取你的账号密码。</string>
     <string name="profile_in_use">使用中</string>
     <string name="profile_switched_toast">已切换到 %1$s</string>
     <string name="profile_delete_title">删除配置？</string>

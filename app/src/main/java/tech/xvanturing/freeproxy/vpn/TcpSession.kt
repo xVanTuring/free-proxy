@@ -14,13 +14,13 @@ import tech.xvanturing.freeproxy.vpn.net.seqLessOrEqual
 import tech.xvanturing.freeproxy.vpn.net.seqLessThan
 import tech.xvanturing.freeproxy.vpn.net.toInetAddress
 import tech.xvanturing.freeproxy.vpn.proxy.ProxyClient
+import tech.xvanturing.freeproxy.vpn.proxy.ProxyConnection
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import java.io.IOException
-import java.net.Socket
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.max
 import kotlin.math.min
@@ -61,13 +61,18 @@ class TcpSession(
     private var state = State.CONNECTING
 
     @Volatile
-    private var socket: Socket? = null
+    private var connection: ProxyConnection? = null
 
     @Volatile
     private var job: Job? = null
 
     @Volatile
     var lastActivity: Long = SystemClock.elapsedRealtime()
+        private set
+
+    /** 空闲多久后由 [TunnelEngine] 回收；代理无从得知上行已结束时会缩短。 */
+    @Volatile
+    var idleTimeoutMs: Long = IDLE_TIMEOUT_MS
         private set
 
     // ---- 发送方向（我们 → 内核）
@@ -121,7 +126,7 @@ class TcpSession(
                 if (state != State.CONNECTING) {
                     false
                 } else {
-                    socket = connected
+                    connection = connected
                     state = State.ESTABLISHED
                     sendSynAck()
                     true
@@ -221,9 +226,9 @@ class TcpSession(
 
     // ------------------------------------------------------------ 数据泵
 
-    private suspend fun pumpUpstream(socket: Socket) {
+    private suspend fun pumpUpstream(connection: ProxyConnection) {
         try {
-            val output = socket.getOutputStream()
+            val output = connection.outputStream
             for (chunk in upstream) {
                 output.write(chunk)
                 output.flush()
@@ -237,16 +242,18 @@ class TcpSession(
                     }
                 }
             }
-            runCatching { socket.shutdownOutput() }
+            if (runCatching { connection.shutdownOutput() }.getOrDefault(true).not()) {
+                idleTimeoutMs = ProxyConnection.HALF_CLOSED_IDLE_MS
+            }
         } catch (e: Exception) {
             Log.d(TAG, "上行结束 $key：${e.message}")
             finish()
         }
     }
 
-    private fun pumpDownstream(socket: Socket) {
+    private fun pumpDownstream(connection: ProxyConnection) {
         try {
-            val input = socket.getInputStream()
+            val input = connection.inputStream
             val buffer = ByteArray(mss)
             while (true) {
                 val read = input.read(buffer)
@@ -434,13 +441,14 @@ class TcpSession(
         if (wasEstablished) VpnStateHolder.sessionCounter.decrementAndGet()
 
         upstream.close()
-        runCatching { socket?.close() }
+        runCatching { connection?.close() }
         job?.cancel()
         onFinished(key)
     }
 
     private companion object {
         const val TAG = "TcpSession"
+        const val IDLE_TIMEOUT_MS = 300_000L
         const val IPV4_TCP_HEADER_SIZE = 40
         const val RECEIVE_WINDOW = 65535
         const val MAX_INFLIGHT = 65535

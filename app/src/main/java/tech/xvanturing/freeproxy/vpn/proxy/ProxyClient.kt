@@ -1,6 +1,5 @@
 package tech.xvanturing.freeproxy.vpn.proxy
 
-import android.util.Base64
 import tech.xvanturing.freeproxy.data.model.ProxyProfile
 import tech.xvanturing.freeproxy.data.model.ProxyType
 import java.io.ByteArrayOutputStream
@@ -13,36 +12,87 @@ import java.net.Inet6Address
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
+import kotlin.io.encoding.Base64
 
 /**
- * 与上游 HTTP / SOCKS5 代理对话的客户端。
+ * 与上游 HTTP / HTTPS / HTTP/2 / SOCKS5 代理对话的客户端。
  *
  * [proxyAddress] 必须是**已解析**的地址：隧道一旦建立，域名解析会被路由进隧道本身，
  * 因此代理服务器的主机名必须在 establish() 之前解析好并在整个会话期间复用。
+ *
+ * HTTP/2 会在多条隧道间共用连接，用完必须 [close]。
  */
-class ProxyClient(
+class ProxyClient internal constructor(
     private val profile: ProxyProfile,
     private val proxyAddress: InetSocketAddress,
     private val protector: SocketProtector,
-) {
+    private val tls: TlsConfig,
+) : AutoCloseable {
 
-    /** 与目标建立一条 TCP 隧道，返回握手完成、可直接收发数据的 socket。 */
+    constructor(
+        profile: ProxyProfile,
+        proxyAddress: InetSocketAddress,
+        protector: SocketProtector,
+    ) : this(
+        profile,
+        proxyAddress,
+        protector,
+        if (profile.allowInsecureTls) TlsConfig.insecure() else TlsConfig.strict(),
+    )
+
+    private val http2 = Http2Pool(::openHttp2)
+
+    /** 与目标建立一条 TCP 隧道，返回握手完成、可直接收发数据的连接。 */
     @Throws(IOException::class)
-    fun connectTcp(destination: InetAddress, destinationPort: Int): Socket {
+    fun connectTcp(destination: InetAddress, destinationPort: Int): ProxyConnection =
+        connectTcp(InetSocketAddress(destination, destinationPort))
+
+    /** [destination] 可以是未解析的地址，此时域名原样交给代理解析。 */
+    @Throws(IOException::class)
+    fun connectTcp(destination: InetSocketAddress): ProxyConnection {
+        if (profile.type == ProxyType.HTTP2) {
+            return http2.connect(
+                destination.toAuthority(),
+                proxyAuthorization(),
+                HANDSHAKE_TIMEOUT_MS.toLong(),
+            )
+        }
+        return openTransport { connection ->
+            when (profile.type) {
+                ProxyType.SOCKS5 -> socks5Connect(connection, destination)
+                ProxyType.HTTP -> httpConnect(connection, destination)
+                ProxyType.HTTPS -> {
+                    connection.startTls(tls, profile.host, profile.port)
+                    httpConnect(connection, destination)
+                }
+
+                ProxyType.HTTP2 -> error("HTTP/2 不走这条路径")
+            }
+            // 握手完毕后回到阻塞读，转发循环靠 close() 来中断
+            connection.soTimeout = 0
+            connection
+        }
+    }
+
+    /** 关闭共用的 HTTP/2 连接；其他协议的连接由各会话自己关闭。 */
+    override fun close() = http2.close()
+
+    private fun openHttp2(): Http2Connection = openTransport { connection ->
+        connection.startTls(tls, profile.host, profile.port, alpn = "h2")
+        Http2Connection(connection).apply { start() }
+    }
+
+    /** 连上代理服务器并执行 [handshake]；中途失败则关闭连接。 */
+    private fun <T> openTransport(handshake: (SocketConnection) -> T): T {
         val socket = openProtectedSocket()
+        val connection = SocketConnection(socket)
         try {
             socket.connect(proxyAddress, CONNECT_TIMEOUT_MS)
             socket.soTimeout = HANDSHAKE_TIMEOUT_MS
             socket.tcpNoDelay = true
-            when (profile.type) {
-                ProxyType.SOCKS5 -> socks5Connect(socket, destination, destinationPort)
-                ProxyType.HTTP -> httpConnect(socket, destination, destinationPort)
-            }
-            // 握手完毕后回到阻塞读，转发循环靠 close() 来中断
-            socket.soTimeout = 0
-            return socket
+            return handshake(connection)
         } catch (t: Throwable) {
-            runCatching { socket.close() }
+            runCatching { connection.close() }
             throw t
         }
     }
@@ -101,16 +151,16 @@ class ProxyClient(
 
     // ---------------------------------------------------------------- SOCKS5
 
-    private fun socks5Connect(socket: Socket, destination: InetAddress, port: Int) {
-        val input = socket.getInputStream()
-        val output = socket.getOutputStream()
+    private fun socks5Connect(connection: ProxyConnection, destination: InetSocketAddress) {
+        val input = connection.inputStream
+        val output = connection.outputStream
         negotiateAuth(input, output)
 
         val request = ByteArrayOutputStream().apply {
             write(SOCKS_VERSION)
             write(CMD_CONNECT)
             write(0x00)
-            writeAddress(destination, port)
+            writeAddress(destination)
         }
         output.write(request.toByteArray())
         output.flush()
@@ -183,39 +233,30 @@ class ProxyClient(
 
     // ------------------------------------------------------------ HTTP CONNECT
 
-    private fun httpConnect(socket: Socket, destination: InetAddress, port: Int) {
-        val hostLiteral = destination.toLiteral(port)
+    private fun httpConnect(connection: ProxyConnection, destination: InetSocketAddress) {
+        val hostLiteral = destination.toAuthority()
         val request = buildString {
             append("CONNECT ").append(hostLiteral).append(" HTTP/1.1\r\n")
             append("Host: ").append(hostLiteral).append("\r\n")
-            if (profile.requiresAuth) {
-                val token = Base64.encodeToString(
-                    "${profile.username}:${profile.password}".toByteArray(Charsets.UTF_8),
-                    Base64.NO_WRAP,
-                )
-                append("Proxy-Authorization: Basic ").append(token).append("\r\n")
+            proxyAuthorization()?.let {
+                append("Proxy-Authorization: ").append(it).append("\r\n")
             }
             append("Proxy-Connection: Keep-Alive\r\n")
             append("\r\n")
         }
-        socket.getOutputStream().apply {
+        connection.outputStream.apply {
             write(request.toByteArray(Charsets.ISO_8859_1))
             flush()
         }
 
-        val statusLine = socket.getInputStream().readHttpHeaders()
+        val statusLine = connection.inputStream.readHttpHeaders()
         val code = statusLine.split(' ').getOrNull(1)?.toIntOrNull()
             ?: throw IOException("代理返回了无法解析的响应：$statusLine")
-        if (code !in 200..299) {
-            throw IOException(
-                when (code) {
-                    407 -> "代理要求身份验证（407）"
-                    403 -> "代理拒绝了该目标（403）"
-                    else -> "代理 CONNECT 失败：$statusLine"
-                },
-            )
-        }
+        if (code !in 200..299) throw IOException(connectFailureMessage(code, statusLine))
     }
+
+    private fun proxyAuthorization(): String? =
+        if (profile.requiresAuth) basicCredentials(profile.username, profile.password) else null
 
     /** 读到空行为止，返回状态行。 */
     private fun InputStream.readHttpHeaders(): String {
@@ -242,8 +283,8 @@ class ProxyClient(
         return buffer.toString()
     }
 
-    private fun ByteArrayOutputStream.writeAddress(address: InetAddress, port: Int) {
-        when (address) {
+    private fun ByteArrayOutputStream.writeAddress(destination: InetSocketAddress) {
+        when (val address = destination.address) {
             is Inet4Address -> {
                 write(ATYP_IPV4)
                 write(address.address)
@@ -254,10 +295,16 @@ class ProxyClient(
                 write(address.address)
             }
 
-            else -> throw IOException("不支持的地址类型：$address")
+            else -> {
+                val host = destination.hostString.toByteArray(Charsets.UTF_8)
+                if (host.size !in 1..255) throw IOException("目标域名长度不合法")
+                write(ATYP_DOMAIN)
+                write(host.size)
+                write(host)
+            }
         }
-        write((port shr 8) and 0xFF)
-        write(port and 0xFF)
+        write((destination.port shr 8) and 0xFF)
+        write(destination.port and 0xFF)
     }
 
     companion object {
@@ -314,5 +361,17 @@ internal fun InputStream.readExactly(count: Int): ByteArray {
     return buffer
 }
 
-internal fun InetAddress.toLiteral(port: Int): String =
-    if (this is Inet6Address) "[${hostAddress}]:$port" else "${hostAddress}:$port"
+/** `host:port` 形式；IPv6 地址带方括号。 */
+internal fun InetSocketAddress.toAuthority(): String {
+    val host = address?.hostAddress ?: hostString
+    return if (host.contains(':')) "[$host]:$port" else "$host:$port"
+}
+
+internal fun basicCredentials(username: String, password: String): String =
+    "Basic " + Base64.encode("$username:$password".toByteArray(Charsets.UTF_8))
+
+internal fun connectFailureMessage(code: Int, detail: String = code.toString()): String = when (code) {
+    407 -> "代理要求身份验证（407）"
+    403 -> "代理拒绝了该目标（403）"
+    else -> "代理 CONNECT 失败：$detail"
+}

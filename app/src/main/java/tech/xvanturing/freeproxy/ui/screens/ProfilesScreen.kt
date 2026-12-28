@@ -244,12 +244,14 @@ private fun ProfileCard(
     }
 }
 
-/** 协议徽章：一眼区分 SOCKS5 与 HTTP，配色固定以免被动态取色冲淡。 */
+/** 协议徽章：一眼区分各种协议，配色固定以免被动态取色冲淡。 */
 @Composable
 private fun ProtocolBadge(type: ProxyType) {
     val color = when (type) {
         ProxyType.SOCKS5 -> Color(0xFFD81B60)
         ProxyType.HTTP -> Color(0xFF1E88E5)
+        ProxyType.HTTPS -> Color(0xFF00897B)
+        ProxyType.HTTP2 -> Color(0xFF8E24AA)
     }
     Surface(
         color = color.copy(alpha = 0.18f),
@@ -257,7 +259,7 @@ private fun ProtocolBadge(type: ProxyType) {
         shape = RoundedCornerShape(6.dp),
     ) {
         Text(
-            text = if (type == ProxyType.SOCKS5) "SOCKS5" else "HTTP",
+            text = if (type == ProxyType.HTTP) "HTTP" else type.displayName,
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),

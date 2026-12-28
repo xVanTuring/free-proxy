@@ -51,8 +51,9 @@ object ProxyTester {
                     InetAddress.getByName(profile.host),
                     profile.port,
                 )
-                val client = ProxyClient(profile, address, passthroughProtector)
-                client.connectTcp(InetAddress.getByName(PROBE_HOST), PROBE_PORT).close()
+                ProxyClient(profile, address, passthroughProtector).use { client ->
+                    client.connectTcp(InetAddress.getByName(PROBE_HOST), PROBE_PORT).close()
+                }
             }
             ProxyTestResult.Success(SystemClock.elapsedRealtime() - startedAt)
         } catch (e: TimeoutCancellationException) {

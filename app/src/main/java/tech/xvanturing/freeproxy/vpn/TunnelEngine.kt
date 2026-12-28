@@ -76,6 +76,7 @@ class TunnelEngine(
         udpSessions.values.toList().forEach { it.finish() }
         tcpSessions.clear()
         udpSessions.clear()
+        proxyClient.close()
         scope.cancel()
         readerThread?.interrupt()
         writerThread?.interrupt()
@@ -229,7 +230,7 @@ class TunnelEngine(
             delay(HOUSEKEEPING_INTERVAL_MS)
             val now = SystemClock.elapsedRealtime()
             tcpSessions.values.toList()
-                .filter { now - it.lastActivity > TCP_IDLE_TIMEOUT_MS }
+                .filter { now - it.lastActivity > it.idleTimeoutMs }
                 .forEach { it.finish() }
             udpSessions.values.toList()
                 .filter { now - it.lastActivity > it.idleTimeoutMs }
@@ -243,7 +244,6 @@ class TunnelEngine(
         const val WRITE_QUEUE_SIZE = 1024
         const val MAX_TCP_SESSIONS = 512
         const val MAX_UDP_SESSIONS = 256
-        const val TCP_IDLE_TIMEOUT_MS = 300_000L
         const val HOUSEKEEPING_INTERVAL_MS = 5_000L
     }
 }

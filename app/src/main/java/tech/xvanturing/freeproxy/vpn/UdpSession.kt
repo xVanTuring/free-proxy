@@ -202,9 +202,9 @@ class UdpSession(
     private fun sendDnsOverTcp(payload: ByteArray) {
         scope.launch(ioDispatcher) {
             try {
-                proxyClient.connectTcp(key.destIp.toInetAddress(), key.destPort).use { socket ->
-                    socket.soTimeout = DNS_TIMEOUT_MS
-                    socket.getOutputStream().apply {
+                proxyClient.connectTcp(key.destIp.toInetAddress(), key.destPort).use { connection ->
+                    connection.soTimeout = DNS_TIMEOUT_MS
+                    connection.outputStream.apply {
                         write((payload.size ushr 8) and 0xFF)
                         write(payload.size and 0xFF)
                         write(payload)
@@ -212,7 +212,7 @@ class UdpSession(
                     }
                     VpnStateHolder.uploadCounter.addAndGet(payload.size.toLong())
 
-                    val input = socket.getInputStream()
+                    val input = connection.inputStream
                     val header = input.readExactly(2)
                     val length = ((header[0].toInt() and 0xFF) shl 8) or (header[1].toInt() and 0xFF)
                     if (length in 1..MAX_DATAGRAM) {

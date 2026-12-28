@@ -35,7 +35,7 @@
     <!-- Profiles -->
     <string name="profiles_title">Proxy profiles</string>
     <string name="profiles_empty">No profiles yet</string>
-    <string name="profiles_empty_hint">Tap + to add a SOCKS5 or HTTP proxy</string>
+    <string name="profiles_empty_hint">Tap + to add a SOCKS5, HTTP, HTTPS or HTTP/2 proxy</string>
     <string name="profile_add">Add profile</string>
     <string name="profile_edit">Edit profile</string>
     <string name="profile_name">Name</string>
@@ -47,6 +47,8 @@
     <string name="profile_password">Password</string>
     <string name="profile_udp">Forward UDP over SOCKS5</string>
     <string name="profile_udp_hint">Requires the proxy to support UDP ASSOCIATE. When off, UDP is dropped and DNS falls back to TCP.</string>
+    <string name="profile_insecure_tls">Allow untrusted certificates</string>
+    <string name="profile_insecure_tls_hint">For self-hosted proxies with a self-signed certificate. Traffic is still encrypted, but someone on the network path could impersonate the proxy and read your credentials.</string>
     <string name="profile_in_use">In use</string>
     <string name="profile_switched_toast">Switched to %1$s</string>
     <string name="profile_delete_title">Delete profile?</string>

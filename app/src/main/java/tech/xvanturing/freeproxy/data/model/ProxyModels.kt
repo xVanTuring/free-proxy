@@ -7,12 +7,22 @@ import kotlinx.serialization.Serializable
 enum class ProxyType {
     SOCKS5,
     HTTP,
+
+    /** TLS 加密的 HTTP CONNECT。 */
+    HTTPS,
+
+    /** TLS 加密的 HTTP/2 CONNECT，多条隧道共用一条连接。 */
+    HTTP2,
     ;
+
+    val usesTls: Boolean get() = this == HTTPS || this == HTTP2
 
     val displayName: String
         get() = when (this) {
             SOCKS5 -> "SOCKS5"
             HTTP -> "HTTP CONNECT"
+            HTTPS -> "HTTPS"
+            HTTP2 -> "HTTP/2"
         }
 }
 
@@ -39,6 +49,8 @@ data class ProxyProfile(
     /** 仅 SOCKS5 有效：是否用 UDP ASSOCIATE 转发 UDP。 */
     val udpOverSocks: Boolean = true,
     val dnsMode: DnsMode = DnsMode.PROXY,
+    /** 仅 HTTPS / HTTP/2 有效：不校验代理证书，用于自签名证书的自建代理。 */
+    val allowInsecureTls: Boolean = false,
 ) {
     val requiresAuth: Boolean get() = username.isNotEmpty()
 

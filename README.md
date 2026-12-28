@@ -2,7 +2,7 @@
 
 English | [简体中文](README.zh-CN.md)
 
-An Android client that turns an HTTP / SOCKS5 proxy into a system-wide VPN.
+An Android client that turns an HTTP / HTTPS / HTTP/2 / SOCKS5 proxy into a system-wide VPN.
 
 Traffic from every app — or only the ones you pick — is captured by `VpnService` as raw IP
 packets, reassembled into TCP / UDP sessions in userspace, and forwarded through the upstream
@@ -10,8 +10,11 @@ proxy. Apps with no proxy support of their own end up going through it anyway.
 
 ## Features
 
-- **Profile management**: multiple SOCKS5 / HTTP CONNECT profiles with username/password auth;
+- **Profile management**: multiple SOCKS5 / HTTP CONNECT / HTTPS / HTTP/2 profiles with username/password auth;
   duplicate, edit and delete, plus a connectivity test that performs a real handshake before saving
+- **Encrypted upstreams**: HTTPS and HTTP/2 encrypt the hop to the proxy with TLS. HTTP/2 (e.g.
+  `gost -L http2://:443`) multiplexes every tunnel over one connection. Certificates are verified by
+  default; each profile can opt in to untrusted (self-signed) ones
 - **Per-app routing**: three modes — all apps / allow list (only the selected ones are proxied) /
   bypass list (the selected ones go direct)
 - **Dark mode**: follow system, force light, force dark, plus Android 12+ dynamic colour
@@ -63,7 +66,7 @@ app → system routing → TUN device
                          ↓
              TcpSession (userspace state machine) / UdpSession
                          ↓  protect()-ed socket
-                   ProxyClient (SOCKS5 handshake / HTTP CONNECT)
+                   ProxyClient (SOCKS5 handshake / HTTP CONNECT / HTTP/2)
                          ↓
                      upstream proxy → destination
 ```
@@ -79,7 +82,7 @@ device through a write queue.
 - **Bypassing LAN traffic is routing, not dropping**: `RouteCalculator` recursively subtracts
   RFC 1918 and friends from `0.0.0.0/0` and declares only the complement to the TUN device, so
   private addresses keep using the physical interface.
-- **Automatic DNS downgrade**: when the proxy cannot carry UDP (an HTTP proxy, or UDP ASSOCIATE
+- **Automatic DNS downgrade**: when the proxy cannot carry UDP (any HTTP-type proxy, or UDP ASSOCIATE
   turned off), DNS falls back to DNS-over-TCP (RFC 7766) through the proxy, so name resolution
   keeps working.
 - **An empty allow list degrades on purpose**: never calling Android's `addAllowedApplication` is

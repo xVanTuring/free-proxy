@@ -2,15 +2,17 @@
 
 [English](README.md) | 简体中文
 
-把 HTTP / SOCKS5 代理转换成 Android 系统级 VPN 的客户端。
+把 HTTP / HTTPS / HTTP/2 / SOCKS5 代理转换成 Android 系统级 VPN 的客户端。
 
 设备上所有（或指定）应用的流量会被 `VpnService` 捕获成 IP 包，在用户态还原成
 TCP / UDP 会话，再经上游代理转发出去 —— 让本身不支持代理的应用也能走代理。
 
 ## 功能
 
-- **配置管理**：多套 SOCKS5 / HTTP CONNECT 配置，支持用户名密码认证，可复制、编辑、删除，
+- **配置管理**：多套 SOCKS5 / HTTP CONNECT / HTTPS / HTTP/2 配置，支持用户名密码认证，可复制、编辑、删除，
   并可在保存前用真实握手做连通性检测
+- **加密的上游**：HTTPS 与 HTTP/2 用 TLS 加密到代理服务器的链路；HTTP/2（例如
+  `gost -L http2://:443`）让所有隧道共用一条连接。默认校验证书，可为单条配置允许自签名证书
 - **分应用代理**：三种模式 —— 全部应用 / 白名单（仅选中走代理）/ 黑名单（选中的绕过）
 - **深色模式**：跟随系统、强制浅色、强制深色，另支持 Android 12+ 动态取色
 - **通知栏状态**：常驻通知实时显示上下行流量，并提供一键断开
@@ -55,7 +57,7 @@ Kotlin 实现了一个精简的用户态 TCP/IP 栈，好处是无需 NDK、无 
                     ↓
         TcpSession（用户态状态机）/ UdpSession
                     ↓  protect() 过的 socket
-              ProxyClient（SOCKS5 握手 / HTTP CONNECT）
+              ProxyClient（SOCKS5 握手 / HTTP CONNECT / HTTP/2）
                     ↓
                 上游代理 → 目标服务器
 ```
@@ -68,7 +70,7 @@ Kotlin 实现了一个精简的用户态 TCP/IP 栈，好处是无需 NDK、无 
   因此 `FreeProxyVpnService` 在 `establish()` **之前**解析代理主机名，之后整个会话复用该地址。
 - **绕过内网靠路由而非丢包**：`RouteCalculator` 从 `0.0.0.0/0` 中递归挖掉 RFC 1918 等网段，
   只把补集声明给 TUN，私有地址便继续走物理网卡。
-- **DNS 自动降级**：代理不支持 UDP 时（HTTP 代理，或关闭了 UDP ASSOCIATE），
+- **DNS 自动降级**：代理不支持 UDP 时（各种 HTTP 类代理，或关闭了 UDP ASSOCIATE），
   DNS 查询会自动改用 DNS over TCP（RFC 7766）经代理完成，域名解析依然可用。
 - **白名单为空时的退化**：Android 的 `addAllowedApplication` 一次都不调用等同于"全部放行"，
   含义容易误解，因此空白名单会退化为全局模式。
