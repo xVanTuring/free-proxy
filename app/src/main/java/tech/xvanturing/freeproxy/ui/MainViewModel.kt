@@ -73,6 +73,14 @@ class MainViewModel(private val repository: ProxyRepository) : ViewModel() {
 
     fun setStopOnNetworkLoss(enabled: Boolean) = update { it.copy(stopOnNetworkLoss = enabled) }
 
+    fun setLanShareEnabled(enabled: Boolean) = update { it.copy(lanShareEnabled = enabled) }
+
+    fun setLanSharePort(value: Int) = update { it.copy(lanSharePort = value) }
+
+    fun setLanShareCredentials(username: String, password: String) = update {
+        it.copy(lanShareUsername = username, lanSharePassword = password)
+    }
+
     fun setDnsBlockEnabled(enabled: Boolean) = update { it.copy(dnsBlockEnabled = enabled) }
 
     fun setDnsBlockResponseIp(value: String) = update { it.copy(dnsBlockResponseIp = value) }

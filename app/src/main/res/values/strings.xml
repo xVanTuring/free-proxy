@@ -177,4 +177,18 @@
     <string name="settings_stop_on_loss">Stop automatically</string>
     <string name="settings_stop_on_loss_desc">Stop the tunnel when the underlying network is lost</string>
     <string name="settings_per_app">Per-app proxy</string>
+
+    <!-- LAN sharing -->
+    <string name="lan_share_title">LAN sharing</string>
+    <string name="lan_share_enable">Share with local network</string>
+    <string name="lan_share_enable_desc">Other devices on the same Wi-Fi or hotspot can use the active proxy while the VPN is connected</string>
+    <string name="lan_share_port">Port</string>
+    <string name="lan_share_auth">Authentication</string>
+    <string name="lan_share_auth_none">None — any device on the same network can connect</string>
+    <string name="lan_share_auth_hint">Leave the username empty to turn authentication off</string>
+    <string name="lan_share_address">Proxy address</string>
+    <string name="lan_share_address_hint">On the other device, set an HTTP or SOCKS5 proxy to one of these addresses. TCP only.</string>
+    <string name="lan_share_no_address">Not connected to a local network</string>
+    <string name="lan_share_inactive">Connect the VPN to start sharing</string>
+    <string name="lan_share_summary_on">On · port %1$d</string>
 </resources>

@@ -46,6 +46,7 @@ import tech.xvanturing.freeproxy.ui.components.isWideLayout
 import tech.xvanturing.freeproxy.ui.screens.AppsScreen
 import tech.xvanturing.freeproxy.ui.screens.DnsBlockScreen
 import tech.xvanturing.freeproxy.ui.screens.HomeScreen
+import tech.xvanturing.freeproxy.ui.screens.LanShareScreen
 import tech.xvanturing.freeproxy.ui.screens.LoggingScreen
 import tech.xvanturing.freeproxy.ui.screens.ProfilesScreen
 import tech.xvanturing.freeproxy.ui.screens.SettingsScreen
@@ -68,6 +69,8 @@ private const val ROUTE_PER_APP = "per-app"
 
 /** DNS 拦截同理：拦截规则、应用名单都放在二级页面。 */
 private const val ROUTE_DNS_BLOCK = "dns-blocking"
+
+private const val ROUTE_LAN_SHARE = "lan-share"
 
 @Composable
 fun FreeProxyRoot(viewModel: MainViewModel) {
@@ -198,10 +201,20 @@ fun FreeProxyRoot(viewModel: MainViewModel) {
                         onOpenDnsBlock = {
                             navController.navigate(ROUTE_DNS_BLOCK) { launchSingleTop = true }
                         },
+                        onOpenLanShare = {
+                            navController.navigate(ROUTE_LAN_SHARE) { launchSingleTop = true }
+                        },
                     )
                 }
                 composable(ROUTE_PER_APP) {
                     AppsScreen(
+                        contentPadding = padding,
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+                composable(ROUTE_LAN_SHARE) {
+                    LanShareScreen(
+                        viewModel = viewModel,
                         contentPadding = padding,
                         onBack = { navController.popBackStack() },
                     )

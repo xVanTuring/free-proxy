@@ -29,14 +29,21 @@ import tech.xvanturing.freeproxy.vpn.dns.DnsBlocker
 import tech.xvanturing.freeproxy.vpn.log.LogLevel
 import tech.xvanturing.freeproxy.vpn.log.TunnelLog
 import tech.xvanturing.freeproxy.vpn.net.RouteCalculator
+import tech.xvanturing.freeproxy.vpn.proxy.ProxyClient
 import tech.xvanturing.freeproxy.vpn.proxy.SocketProtector
+import tech.xvanturing.freeproxy.vpn.share.LanProxyServer
+import tech.xvanturing.freeproxy.vpn.share.LanShareConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -58,7 +65,10 @@ class FreeProxyVpnService : VpnService() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var engine: TunnelEngine? = null
     private var notificationJob: Job? = null
+    private var lanShareJob: Job? = null
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
+    private var lanServer: LanProxyServer? = null
+    private val lanShareLock = Any()
     private val underlyingNetworks = mutableSetOf<Network>()
 
     /** 串行化隧道的搭建与拆除，快速连续切换配置时不会交错。 */
@@ -159,6 +169,7 @@ class FreeProxyVpnService : VpnService() {
         VpnStateHolder.onConnected(SystemClock.elapsedRealtime())
         TunnelLog.service("PROXY_READY", LogLevel.SUCCESS)
         startNotificationUpdates()
+        engine?.let { startLanSharing(it.proxyClient) }
         if (settings.stopOnNetworkLoss) watchUnderlyingNetwork()
         Log.i(TAG, "隧道已建立：${profile.summary}")
     }
@@ -223,6 +234,7 @@ class FreeProxyVpnService : VpnService() {
     private fun teardownEngine() {
         notificationJob?.cancel()
         notificationJob = null
+        stopLanSharing()
         stopWatchingNetwork()
         val wasRunning = engine != null
         engine?.stop()
@@ -359,6 +371,74 @@ class FreeProxyVpnService : VpnService() {
         synchronized(underlyingNetworks) { underlyingNetworks.clear() }
         runCatching {
             getSystemService<ConnectivityManager>()?.unregisterNetworkCallback(callback)
+        }
+    }
+
+    // ------------------------------------------------------- 局域网共享
+
+    /** 跟随设置变化启停，改端口或密码不需要重连 VPN。 */
+    private fun startLanSharing(proxyClient: ProxyClient) {
+        lanShareJob = serviceScope.launch {
+            AppContainer.proxyRepository.settings
+                .map { settings ->
+                    if (settings.lanShareEnabled) {
+                        LanShareConfig(
+                            port = settings.lanSharePort,
+                            username = settings.lanShareUsername,
+                            password = settings.lanSharePassword,
+                        )
+                    } else {
+                        null
+                    }
+                }
+                .distinctUntilChanged()
+                .collectLatest { config ->
+                    if (config == null) return@collectLatest
+                    val server = LanProxyServer(config, proxyClient::connectTcp, lanShareEvents)
+                    // 与 teardownEngine 同步，避免隧道已停、端口却刚刚打开
+                    val started = synchronized(lanShareLock) {
+                        if (!isActive) return@collectLatest
+                        runCatching { server.start() }.onSuccess { lanServer = server }
+                    }
+                    started.onFailure {
+                        TunnelLog.service("LAN_SHARE :${config.port} ${it.message}", LogLevel.FAILURE)
+                        return@collectLatest
+                    }
+                    TunnelLog.service("LAN_SHARE :${config.port}", LogLevel.SUCCESS)
+                    try {
+                        awaitCancellation()
+                    } finally {
+                        server.close()
+                    }
+                }
+        }
+    }
+
+    private fun stopLanSharing() {
+        synchronized(lanShareLock) {
+            lanShareJob?.cancel()
+            lanShareJob = null
+            lanServer?.close()
+            lanServer = null
+        }
+    }
+
+    private val lanShareEvents = object : LanProxyServer.Events {
+        override fun onUpload(bytes: Int) {
+            VpnStateHolder.uploadCounter.addAndGet(bytes.toLong())
+        }
+
+        override fun onDownload(bytes: Int) {
+            VpnStateHolder.downloadCounter.addAndGet(bytes.toLong())
+        }
+
+        override fun onConnect(target: InetSocketAddress, error: String?) {
+            TunnelLog.connect(
+                target = "LAN → ${target.hostString}:${target.port}",
+                packageName = null,
+                status = error?.take(48) ?: "OK",
+                level = if (error == null) LogLevel.SUCCESS else LogLevel.FAILURE,
+            )
         }
     }
 

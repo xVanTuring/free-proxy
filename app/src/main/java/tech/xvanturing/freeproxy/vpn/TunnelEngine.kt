@@ -53,7 +53,8 @@ class TunnelEngine(
     private val ioDispatcher = executor.asCoroutineDispatcher()
     private val scope = CoroutineScope(SupervisorJob() + ioDispatcher)
 
-    private val proxyClient = ProxyClient(profile, proxyAddress, protector)
+    /** 局域网共享也经由它连接上游，从而复用同一套协议与连接。 */
+    val proxyClient = ProxyClient(profile, proxyAddress, protector)
 
     private val tcpSessions = ConcurrentHashMap<SessionKey, TcpSession>()
     private val udpSessions = ConcurrentHashMap<SessionKey, UdpSession>()

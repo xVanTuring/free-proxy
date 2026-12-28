@@ -45,6 +45,7 @@ fun SettingsScreen(
     contentPadding: PaddingValues,
     onOpenPerAppProxy: () -> Unit,
     onOpenDnsBlock: () -> Unit,
+    onOpenLanShare: () -> Unit,
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -102,6 +103,15 @@ fun SettingsScreen(
                 if (settings.dnsBlockEnabled) R.string.dns_block_on else R.string.dns_block_off,
             ),
             onClick = onOpenDnsBlock,
+        )
+        SettingRow(
+            title = stringResource(R.string.lan_share_title),
+            subtitle = if (settings.lanShareEnabled) {
+                stringResource(R.string.lan_share_summary_on, settings.lanSharePort)
+            } else {
+                stringResource(R.string.dns_block_off)
+            },
+            onClick = onOpenLanShare,
         )
         SettingRow(
             title = stringResource(R.string.settings_dns),
@@ -222,7 +232,7 @@ private fun ThemeDialog(
 }
 
 @Composable
-private fun TextInputDialog(
+internal fun TextInputDialog(
     title: String,
     initial: String,
     keyboardType: KeyboardType,

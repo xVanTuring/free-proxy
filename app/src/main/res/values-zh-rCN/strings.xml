@@ -173,4 +173,18 @@
     <string name="settings_stop_on_loss">断网自动停止</string>
     <string name="settings_stop_on_loss_desc">底层网络断开时自动停止隧道</string>
     <string name="settings_per_app">分应用代理</string>
+
+    <!-- LAN sharing -->
+    <string name="lan_share_title">局域网共享</string>
+    <string name="lan_share_enable">共享给局域网设备</string>
+    <string name="lan_share_enable_desc">VPN 连接期间，同一 Wi-Fi 或热点下的其他设备可以使用当前代理</string>
+    <string name="lan_share_port">端口</string>
+    <string name="lan_share_auth">身份验证</string>
+    <string name="lan_share_auth_none">无，同一网络内的任何设备都能连接</string>
+    <string name="lan_share_auth_hint">用户名留空则不需要身份验证</string>
+    <string name="lan_share_address">代理地址</string>
+    <string name="lan_share_address_hint">在其他设备上把 HTTP 或 SOCKS5 代理设为上面的任一地址。仅支持 TCP。</string>
+    <string name="lan_share_no_address">当前未连接局域网</string>
+    <string name="lan_share_inactive">连接 VPN 后开始共享</string>
+    <string name="lan_share_summary_on">已开启 · 端口 %1$d</string>
 </resources>

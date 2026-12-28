@@ -103,6 +103,12 @@ data class AppSettings(
     val dnsBlockDomainSources: Map<String, String> = emptyMap(),
     /** 伪造应答返回的 IPv4 地址。 */
     val dnsBlockResponseIp: String = "127.0.0.1",
+    /** 把当前代理共享给局域网设备，仅在隧道连接期间生效。 */
+    val lanShareEnabled: Boolean = false,
+    val lanSharePort: Int = 8888,
+    /** 用户名留空表示不要求认证。 */
+    val lanShareUsername: String = "",
+    val lanSharePassword: String = "",
 )
 
 /** 应用列表条目（运行时从 PackageManager 读取，不做持久化）。 */

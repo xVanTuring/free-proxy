@@ -15,6 +15,8 @@ proxy. Apps with no proxy support of their own end up going through it anyway.
 - **Encrypted upstreams**: HTTPS and HTTP/2 encrypt the hop to the proxy with TLS. HTTP/2 (e.g.
   `gost -L http2://:443`) multiplexes every tunnel over one connection. Certificates are verified by
   default; each profile can opt in to untrusted (self-signed) ones
+- **LAN sharing**: other devices on the same Wi-Fi or hotspot can use the active proxy through an
+  HTTP / SOCKS5 port on the phone (TCP only), with optional username/password. Off by default
 - **Android TV**: shows up on the TV home screen and can be operated with a remote
 - **Per-app routing**: three modes — all apps / allow list (only the selected ones are proxied) /
   bypass list (the selected ones go direct)
@@ -140,7 +142,7 @@ F-Droid build and any self-signed APK are not upgrade-compatible.
 
 ## Tests
 
-`app/src/test/` holds 19 unit tests covering route-complement calculation (including boundary
+`app/src/test/` holds 62 unit tests covering the HTTPS / HTTP/2 clients and LAN sharing (against local servers), route-complement calculation (including boundary
 addresses and overlap checks), IP/TCP/UDP packet build-parse round trips, checksum self-consistency,
 sequence-number wraparound comparison, and DNS message parsing (compression pointers, malformed
 messages, and infinite-loop defence against self-referencing pointers).
