@@ -29,8 +29,8 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -109,7 +109,7 @@ fun DnsBlockScreen(
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
     )
 
-    TabRow(selectedTabIndex = selectedTab) {
+    PrimaryTabRow(selectedTabIndex = selectedTab) {
         Tab(
             selected = selectedTab == TAB_DOMAINS,
             onClick = { selectedTab = TAB_DOMAINS },
