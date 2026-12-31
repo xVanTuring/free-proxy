@@ -75,6 +75,21 @@ class ProxyRepository(context: Context) {
         store.edit { prefs -> prefs[KEY_ACTIVE_ID] = id }
     }
 
+    /** 选中与 [profile] 指向同一代理的已有配置，没有则新增一条；返回选中的配置 id。 */
+    suspend fun adoptProfile(profile: ProxyProfile): String {
+        var adoptedId = ""
+        store.edit { prefs ->
+            val list = prefs[KEY_PROFILES].decodeOr(emptyList<ProxyProfile>())
+            val existing = list.firstOrNull { it.hasSameEndpoint(profile) }
+            adoptedId = existing?.id ?: newProfileId()
+            if (existing == null) {
+                prefs[KEY_PROFILES] = json.encodeToString(list + profile.copy(id = adoptedId))
+            }
+            prefs[KEY_ACTIVE_ID] = adoptedId
+        }
+        return adoptedId
+    }
+
     suspend fun updateSettings(transform: (AppSettings) -> AppSettings) {
         store.edit { prefs ->
             val current = prefs[KEY_SETTINGS].decodeOr(AppSettings())

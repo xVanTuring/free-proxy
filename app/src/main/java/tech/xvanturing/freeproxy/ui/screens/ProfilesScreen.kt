@@ -8,14 +8,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
@@ -29,7 +29,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -37,38 +36,49 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tech.xvanturing.freeproxy.R
 import tech.xvanturing.freeproxy.data.model.ProxyProfile
-import tech.xvanturing.freeproxy.data.model.ProxyType
 import tech.xvanturing.freeproxy.ui.MainViewModel
+import tech.xvanturing.freeproxy.ui.components.BatchTestProgress
+import tech.xvanturing.freeproxy.ui.components.ProtocolBadge
+import tech.xvanturing.freeproxy.ui.components.ProxyTestActions
 import tech.xvanturing.freeproxy.ui.components.ResponsiveContainer
+import tech.xvanturing.freeproxy.ui.components.TestButton
 import tech.xvanturing.freeproxy.vpn.FreeProxyVpnService
+import tech.xvanturing.freeproxy.vpn.proxy.ProxyTestResult
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfilesScreen(
     viewModel: MainViewModel,
     contentPadding: PaddingValues,
+    onOpenSubscriptions: () -> Unit,
     // 转场淡出期间导航层会置为 false，避免“残影”FAB 响应点击
     fabEnabled: Boolean = true,
 ) {
     val profiles by viewModel.profiles.collectAsStateWithLifecycle()
     val activeProfile by viewModel.activeProfile.collectAsStateWithLifecycle()
+    val tests by viewModel.profileTests.collectAsStateWithLifecycle()
     val context = LocalContext.current
+
+    var sortByLatency by rememberSaveable { mutableStateOf(false) }
+    val listState = rememberLazyListState()
+    // 只在测试全部结束后重新排序，否则测试过程中卡片会不停跳动
+    val orderedProfiles = remember(profiles, sortByLatency, tests.pending.isEmpty()) {
+        if (sortByLatency) tests.sortByLatency(profiles) else profiles
+    }
 
     // 列表铺在悬浮按钮后面，方向键按“上”时系统找不到它，需要显式指定
     val listFocus = remember { FocusRequester() }
@@ -85,20 +95,52 @@ fun ProfilesScreen(
 
     ResponsiveContainer {
     Column(modifier = Modifier.fillMaxSize()) {
-        TopAppBar(title = { Text(stringResource(R.string.profiles_title)) })
+        TopAppBar(
+            title = { Text(stringResource(R.string.profiles_title)) },
+            actions = {
+                IconButton(onClick = onOpenSubscriptions) {
+                    Icon(
+                        Icons.Rounded.CloudDownload,
+                        contentDescription = stringResource(R.string.subscriptions_title),
+                    )
+                }
+                if (profiles.isNotEmpty()) {
+                    ProxyTestActions(
+                        sortByLatency = sortByLatency,
+                        onSortChange = {
+                            sortByLatency = it
+                            // 列表默认会跟着原来的首项滚动，排序后要回到最前面
+                            listState.requestScrollToItem(0)
+                        },
+                        testing = tests.batch != null,
+                        onTestAll = viewModel::testAllProfiles,
+                        onStop = viewModel::cancelProfileTests,
+                    )
+                }
+            },
+        )
+        tests.batch?.let { BatchTestProgress(it) }
         Box(modifier = Modifier.fillMaxSize()) {
             if (profiles.isEmpty()) {
-                EmptyProfiles(modifier = Modifier.padding(listPadding))
+                EmptyHint(
+                    title = stringResource(R.string.profiles_empty),
+                    hint = stringResource(R.string.profiles_empty_hint),
+                    modifier = Modifier.padding(listPadding),
+                )
             } else {
                 LazyColumn(
+                    state = listState,
                     modifier = Modifier.focusRequester(listFocus).fillMaxSize(),
                     contentPadding = listPadding,
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    items(profiles, key = { it.id }) { profile ->
+                    items(orderedProfiles, key = { it.id }) { profile ->
                         ProfileCard(
                             profile = profile,
                             selected = profile.id == activeProfile?.id,
+                            testing = profile.id in tests.pending,
+                            testResult = tests.resultOf(profile),
+                            onTest = { viewModel.testProfile(profile) },
                             onSelect = {
                                 viewModel.selectProfile(profile.id) {
                                     // 落盘完成后再通知服务热切换；未激活时只改选中项
@@ -180,6 +222,9 @@ fun ProfilesScreen(
 private fun ProfileCard(
     profile: ProxyProfile,
     selected: Boolean,
+    testing: Boolean,
+    testResult: ProxyTestResult?,
+    onTest: () -> Unit,
     onSelect: () -> Unit,
     onEdit: () -> Unit,
     onDuplicate: () -> Unit,
@@ -204,9 +249,9 @@ private fun ProfileCard(
             .focusProperties { right = actionsFocus },
     ) {
         // 窄屏（如 360dp 宽）下一行放不下 Radio + 三个操作按钮 + 地址，
-        // 改为两行：首行放选择/名称/操作，次行缩进放地址与协议徽章。
+        // 改为两行：首行放选择/名称/操作，次行缩进放地址、协议徽章与测试结果。
         Column(
-            modifier = Modifier.padding(start = 8.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+            modifier = Modifier.padding(start = 8.dp, end = 4.dp, top = 8.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 RadioButton(selected = selected, onClick = onSelect)
@@ -241,67 +286,35 @@ private fun ProfileCard(
             }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(start = 48.dp, end = 12.dp),
+                modifier = Modifier.padding(start = 48.dp),
             ) {
-                Text(
-                    text = "${profile.host}:${profile.port}",
-                    style = MaterialTheme.typography.bodySmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    color = if (selected) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    modifier = Modifier.weight(1f, fill = false),
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(
+                        text = "${profile.host}:${profile.port}",
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        color = if (selected) {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    ProtocolBadge(profile.type)
+                }
+                TestButton(
+                    testing = testing,
+                    result = testResult,
+                    selected = selected,
+                    onClick = onTest,
+                    modifier = Modifier.focusProperties { left = cardFocus },
                 )
-                Spacer(Modifier.width(8.dp))
-                ProtocolBadge(profile.type)
             }
         }
-    }
-}
-
-/** 协议徽章：一眼区分各种协议，配色固定以免被动态取色冲淡。 */
-@Composable
-private fun ProtocolBadge(type: ProxyType) {
-    val color = when (type) {
-        ProxyType.SOCKS5 -> Color(0xFFD81B60)
-        ProxyType.HTTP -> Color(0xFF1E88E5)
-        ProxyType.HTTPS -> Color(0xFF00897B)
-        ProxyType.HTTP2 -> Color(0xFF8E24AA)
-    }
-    Surface(
-        color = color.copy(alpha = 0.18f),
-        contentColor = color,
-        shape = RoundedCornerShape(6.dp),
-    ) {
-        Text(
-            text = if (type == ProxyType.HTTP) "HTTP" else type.displayName,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-        )
-    }
-}
-
-@Composable
-private fun EmptyProfiles(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(
-            text = stringResource(R.string.profiles_empty),
-            style = MaterialTheme.typography.titleMedium,
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = stringResource(R.string.profiles_empty_hint),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
     }
 }

@@ -54,6 +54,11 @@ data class ProxyProfile(
 ) {
     val requiresAuth: Boolean get() = username.isNotEmpty()
 
+    /** 是否指向同一个代理；名称与其余选项不参与比较。 */
+    fun hasSameEndpoint(other: ProxyProfile): Boolean =
+        type == other.type && host == other.host && port == other.port &&
+            username == other.username && password == other.password
+
     val summary: String get() = "${type.displayName}  ·  $host:$port"
 }
 

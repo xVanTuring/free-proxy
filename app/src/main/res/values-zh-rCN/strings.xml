@@ -148,6 +148,13 @@
     <string name="profile_test">测试连接</string>
     <string name="profile_test_running">测试中…</string>
     <string name="profile_test_success">代理可用（%1$d 毫秒）</string>
+    <string name="profile_test_all">全部测试</string>
+    <string name="profile_test_stop">停止测试</string>
+    <string name="profile_test_progress">已测试 %1$d/%2$d</string>
+    <string name="profile_sort_latency">按延迟排序</string>
+    <string name="profile_test_short">测试</string>
+    <string name="profile_latency">%1$d 毫秒</string>
+    <string name="profile_unavailable">不可用</string>
 
     <!-- DNS 拦截 -->
     <string name="settings_dns_block">DNS 拦截</string>
@@ -214,4 +221,36 @@
     <string name="update_ignore">忽略此版本</string>
     <string name="update_later">以后再说</string>
     <string name="update_no_browser">没有找到浏览器，请访问 %1$s</string>
+
+    <!-- 订阅 -->
+    <string name="subscriptions_title">订阅</string>
+    <string name="subscriptions_empty">还没有订阅</string>
+    <string name="subscriptions_empty_hint">添加纯文本代理列表的地址，测试后选一个节点使用</string>
+    <string name="subscription_add">添加订阅</string>
+    <string name="subscription_url">列表地址</string>
+    <string name="subscription_url_hint">以 https:// 开头，返回纯文本，每行一个代理</string>
+    <string name="subscription_url_invalid">请输入有效的 https:// 地址</string>
+    <string name="subscription_name">名称（可选）</string>
+    <string name="subscription_default_type">没有写明协议的节点按此处理</string>
+    <string name="subscription_risk">公开代理由陌生人运营，对方能看到你访问的目标和未加密的内容。不要通过它登录账号或传输敏感信息。</string>
+    <string name="subscription_update">更新</string>
+    <string name="subscription_updating">更新中…</string>
+    <string name="subscription_never_updated">尚未更新</string>
+    <string name="subscription_updated_at">更新于 %1$s</string>
+    <plurals name="subscription_nodes">
+        <item quantity="other">%1$d 个节点</item>
+    </plurals>
+    <plurals name="subscription_skipped">
+        <item quantity="other">已跳过 %1$d 行不支持的内容</item>
+    </plurals>
+    <string name="subscription_error_network">更新失败：无法下载列表</string>
+    <string name="subscription_error_status">更新失败：服务器没有返回列表，请检查地址</string>
+    <string name="subscription_error_too_large">更新失败：列表超过 2 MB</string>
+    <string name="subscription_error_no_nodes">更新失败：没有找到可用的节点，请确认地址返回的是纯文本而不是网页</string>
+    <string name="subscription_delete_title">删除订阅？</string>
+    <string name="subscription_delete_message">“%1$s”及其节点将被删除，已经使用过的配置会保留。</string>
+    <string name="subscription_no_nodes">没有节点</string>
+    <string name="subscription_no_nodes_hint">请返回上一页更新订阅，下载节点列表</string>
+    <string name="node_use">使用</string>
+    <string name="node_selected_toast">已将 %1$s 添加到配置并选中</string>
 </resources>

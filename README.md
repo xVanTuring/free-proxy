@@ -12,6 +12,10 @@ proxy. Apps with no proxy support of their own end up going through it anyway.
 
 - **Profile management**: multiple SOCKS5 / HTTP CONNECT / HTTPS / HTTP/2 profiles with username/password auth;
   duplicate, edit and delete, switch profiles without reconnecting, plus a connectivity test that performs a real handshake before saving
+- **Batch testing**: test every profile at once, stop at any time, and sort by latency
+- **Subscriptions**: add the `https://` address of a plain-text proxy list (`ip:port`,
+  `scheme://[user:pass@]ip:port` or `ip:port:country`), test its nodes and pick one to use.
+  SOCKS5 and HTTP only; updates are manual and no lists are built in
 - **Encrypted upstreams**: HTTPS and HTTP/2 encrypt the hop to the proxy with TLS. HTTP/2 (e.g.
   `gost -L http2://:443`) multiplexes every tunnel over one connection. Certificates are verified by
   default; each profile can opt in to untrusted (self-signed) ones
@@ -152,7 +156,7 @@ upstream metadata.
 
 ## Tests
 
-`app/src/test/` holds 67 unit tests covering the update check, the HTTPS / HTTP/2 clients and LAN sharing (against local servers), route-complement calculation (including boundary
+`app/src/test/` holds 91 unit tests covering the update check, proxy-list parsing and download, batch testing, the HTTPS / HTTP/2 clients and LAN sharing (against local servers), route-complement calculation (including boundary
 addresses and overlap checks), IP/TCP/UDP packet build-parse round trips, checksum self-consistency,
 sequence-number wraparound comparison, and DNS message parsing (compression pointers, malformed
 messages, and infinite-loop defence against self-referencing pointers).
