@@ -81,9 +81,10 @@
 7. 在 GitHub 创建 `vX.Y.Z` Release 并上传 `FreeProxy-<versionName>.apk`。
 8. 等待 F-Droid `checkupdates-bot` 自动创建更新 MR，跟进其 CI 流水线中的 `fdroid build` 与 `check apk` 结果。
 
-## 6. 当前待跟进事项（2026-12-29）
+## 6. 当前待跟进事项（2026-12-31）
 
-- `v1.1.0`（`versionCode = 5`）已发布 GitHub Release，`checkupdates-bot` 已自动创建 [fdroid/fdroiddata!64857](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/64857)。
-- 在新打包机环境就绪后，请查看 MR !64857 对应流水线（[Pipeline #3258639756](https://gitlab.com/fdroid/checkupdates-bot-fdroiddata/-/pipelines/3258639756)）的结果：
-  - 若流水线全部通过，等待 F-Droid 合并并发布即可。
-  - 若 `fdroid build` 报可复现构建不一致，确认是否因旧机器 JDK 版本差异引起，在 `bazzite` 上使用 OpenJDK 21 重新构建并按需处理（同时留意 `UpdateChecker.kt` 是否收到维护者意见）。
+- **F-Droid `v1.1.0` 上架进度**：[fdroid/fdroiddata!64857](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/64857) 已于 2026-12-29 合入 `master`，F-Droid 官方构建服务器已将 `tech.xvanturing.freeproxy` (`versionCode = 5`) 写入 `successfulBuildIds`，等待本轮构建周期结束后同步仓库索引上线。
+- **待真机测试 — 独立局域网共享模式（#1）**：已实现不启动 FreeProxy `VpnService` 的独立前台共享服务（`LanShareService` + `DirectConnector`），用于直接转发本机当前网络或其他正在运行的 VPN 应用的流量。目前仅通过单元测试和 Debug 包构建，**尚未真机实测**，待验证：
+  - 手机开启其他第三方 VPN（开启允许局域网）+ FreeProxy 独立共享后，局域网内 Win10 / 另一台手机经 HTTP / SOCKS5 代理访问是否正常；
+  - 独立共享运行中切换启动 FreeProxy VPN、以及运行中修改端口/认证信息是否正常无冲突；
+  - 实测通过后再更新 README、Fastlane 元数据并安排发版。

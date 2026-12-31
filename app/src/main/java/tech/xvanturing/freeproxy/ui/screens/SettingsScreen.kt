@@ -49,6 +49,7 @@ fun SettingsScreen(
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val updateState by viewModel.updateState.collectAsStateWithLifecycle()
+    val lanShareState by viewModel.lanShareState.collectAsStateWithLifecycle()
 
     var showThemeDialog by remember { mutableStateOf(false) }
     var showDnsDialog by remember { mutableStateOf(false) }
@@ -100,10 +101,16 @@ fun SettingsScreen(
         )
         SettingRow(
             title = stringResource(R.string.lan_share_title),
-            subtitle = if (settings.lanShareEnabled) {
-                stringResource(R.string.lan_share_summary_on, settings.lanSharePort)
-            } else {
-                stringResource(R.string.dns_block_off)
+            subtitle = when {
+                lanShareState.isRunning -> stringResource(
+                    R.string.lan_share_summary_direct,
+                    lanShareState.port.takeIf { it > 0 } ?: settings.lanSharePort,
+                )
+
+                settings.lanShareEnabled ->
+                    stringResource(R.string.lan_share_summary_on, settings.lanSharePort)
+
+                else -> stringResource(R.string.dns_block_off)
             },
             onClick = onOpenLanShare,
         )

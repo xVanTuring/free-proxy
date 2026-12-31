@@ -23,6 +23,8 @@
     <string name="home_connections">Sessions</string>
     <string name="home_routing">Routing</string>
     <string name="home_routing_all">All apps</string>
+    <string name="home_lan_share_active">Standalone LAN sharing</string>
+    <string name="home_lan_share_summary">Port %1$d · ↑ %2$s  ↓ %3$s</string>
     <plurals name="home_routing_allow">
         <item quantity="one">%1$d app allowed</item>
         <item quantity="other">%1$d apps allowed</item>
@@ -106,6 +108,11 @@
     <string name="notif_connecting_title">Connecting…</string>
     <string name="notif_traffic">↑ %1$s   ↓ %2$s</string>
     <string name="notif_action_stop">Disconnect</string>
+    <string name="notif_lan_channel_name">LAN sharing</string>
+    <string name="notif_lan_channel_desc">Shows standalone LAN proxy status and traffic</string>
+    <string name="notif_lan_running_title">LAN sharing · port %1$d</string>
+    <string name="notif_lan_starting_title">Starting LAN sharing…</string>
+    <string name="notif_lan_action_stop">Stop</string>
 
     <!-- Common -->
     <string name="save">Save</string>
@@ -180,17 +187,23 @@
 
     <!-- LAN sharing -->
     <string name="lan_share_title">LAN sharing</string>
-    <string name="lan_share_enable">Share with local network</string>
-    <string name="lan_share_enable_desc">Other devices on the same Wi-Fi or hotspot can use the active proxy while the VPN is connected</string>
+    <string name="lan_share_direct_enable">Share device network (standalone)</string>
+    <string name="lan_share_direct_enable_desc">Share this device\'s current network or another active VPN without starting FreeProxy\'s VPN</string>
+    <string name="lan_share_direct_vpn_active">FreeProxy VPN is active; use VPN sharing below</string>
+    <string name="lan_share_enable">Share with FreeProxy VPN</string>
+    <string name="lan_share_enable_desc">Other devices on the same Wi-Fi or hotspot can use the active proxy while FreeProxy\'s VPN is connected</string>
     <string name="lan_share_port">Port</string>
     <string name="lan_share_auth">Authentication</string>
     <string name="lan_share_auth_none">None — any device on the same network can connect</string>
     <string name="lan_share_auth_hint">Leave the username empty to turn authentication off</string>
     <string name="lan_share_address">Proxy address</string>
     <string name="lan_share_address_hint">On the other device, set an HTTP or SOCKS5 proxy to one of these addresses. TCP only.</string>
+    <string name="lan_share_direct_hint">When forwarding another VPN, make sure that VPN allows LAN connections and does not exclude FreeProxy.</string>
     <string name="lan_share_no_address">Not connected to a local network</string>
-    <string name="lan_share_inactive">Connect the VPN to start sharing</string>
+    <string name="lan_share_inactive">Start standalone sharing or connect FreeProxy VPN</string>
     <string name="lan_share_summary_on">On · port %1$d</string>
+    <string name="lan_share_summary_direct">Standalone · port %1$d</string>
+    <string name="lan_share_start_failed">Could not listen on port %1$d: %2$s</string>
 
     <!-- Updates -->
     <string name="update_check">Check for updates</string>

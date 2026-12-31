@@ -89,12 +89,14 @@ fun HomeScreen(
     contentPadding: PaddingValues,
     onToggleConnection: (Boolean) -> Unit,
     onNavigateToProfiles: () -> Unit,
+    onOpenLanShare: () -> Unit,
     // 转场淡出期间导航层会置为 false，避免“残影”FAB 响应点击
     fabEnabled: Boolean = true,
 ) {
     val state by viewModel.vpnState.collectAsStateWithLifecycle()
     val activeProfile by viewModel.activeProfile.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val lanShareState by viewModel.lanShareState.collectAsStateWithLifecycle()
 
     var elapsed by remember { mutableLongStateOf(0L) }
     LaunchedEffect(state.connectedSince) {
@@ -182,6 +184,46 @@ fun HomeScreen(
                         text = state.errorMessage.orEmpty(),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onErrorContainer,
+                    )
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+        }
+
+        if (lanShareState.isRunning) {
+            Card(
+                onClick = onOpenLanShare,
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                ),
+            ) {
+                Row(
+                    modifier = Modifier.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.home_lan_share_active),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            text = stringResource(
+                                R.string.home_lan_share_summary,
+                                lanShareState.port.takeIf { it > 0 } ?: settings.lanSharePort,
+                                formatBytes(lanShareState.uploadBytes),
+                                formatBytes(lanShareState.downloadBytes),
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        )
+                    }
+                    Icon(
+                        Icons.Rounded.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
                     )
                 }
             }

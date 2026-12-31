@@ -23,6 +23,8 @@
     <string name="home_connections">会话数</string>
     <string name="home_routing">分流</string>
     <string name="home_routing_all">全部应用</string>
+    <string name="home_lan_share_active">局域网独立共享</string>
+    <string name="home_lan_share_summary">端口 %1$d · ↑ %2$s  ↓ %3$s</string>
     <plurals name="home_routing_allow">
         <item quantity="other">仅 %1$d 个应用</item>
     </plurals>
@@ -103,6 +105,11 @@
     <string name="notif_connecting_title">连接中…</string>
     <string name="notif_traffic">↑ %1$s   ↓ %2$s</string>
     <string name="notif_action_stop">断开</string>
+    <string name="notif_lan_channel_name">局域网共享</string>
+    <string name="notif_lan_channel_desc">显示独立局域网代理的状态与流量</string>
+    <string name="notif_lan_running_title">局域网共享中 · 端口 %1$d</string>
+    <string name="notif_lan_starting_title">正在启动局域网共享…</string>
+    <string name="notif_lan_action_stop">停止</string>
 
     <!-- 通用 -->
     <string name="save">保存</string>
@@ -176,17 +183,23 @@
 
     <!-- LAN sharing -->
     <string name="lan_share_title">局域网共享</string>
-    <string name="lan_share_enable">共享给局域网设备</string>
-    <string name="lan_share_enable_desc">VPN 连接期间，同一 Wi-Fi 或热点下的其他设备可以使用当前代理</string>
+    <string name="lan_share_direct_enable">共享本机网络（独立运行）</string>
+    <string name="lan_share_direct_enable_desc">不启动 FreeProxy VPN，直接共享本机当前网络或正在运行的其他 VPN 流量</string>
+    <string name="lan_share_direct_vpn_active">FreeProxy VPN 运行中，请使用下方的随 VPN 共享</string>
+    <string name="lan_share_enable">连接 FreeProxy VPN 时自动共享</string>
+    <string name="lan_share_enable_desc">FreeProxy VPN 连接期间，同一 Wi-Fi 或热点下的其他设备可以使用当前代理</string>
     <string name="lan_share_port">端口</string>
     <string name="lan_share_auth">身份验证</string>
     <string name="lan_share_auth_none">无，同一网络内的任何设备都能连接</string>
     <string name="lan_share_auth_hint">用户名留空则不需要身份验证</string>
     <string name="lan_share_address">代理地址</string>
     <string name="lan_share_address_hint">在其他设备上把 HTTP 或 SOCKS5 代理设为上面的任一地址。仅支持 TCP。</string>
+    <string name="lan_share_direct_hint">转发其他 VPN 流量时，需确保该 VPN 已开启允许局域网连接，且未将 FreeProxy 排除出 VPN。</string>
     <string name="lan_share_no_address">当前未连接局域网</string>
-    <string name="lan_share_inactive">连接 VPN 后开始共享</string>
+    <string name="lan_share_inactive">开启独立共享或连接 FreeProxy VPN 后显示地址</string>
     <string name="lan_share_summary_on">已开启 · 端口 %1$d</string>
+    <string name="lan_share_summary_direct">独立共享中 · 端口 %1$d</string>
+    <string name="lan_share_start_failed">无法监听端口 %1$d：%2$s</string>
 
     <!-- Updates -->
     <string name="update_check">检查更新</string>
