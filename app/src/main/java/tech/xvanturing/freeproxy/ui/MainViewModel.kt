@@ -48,6 +48,9 @@ class MainViewModel(
 
     private var updateJob: Job? = null
 
+    private val testRunner = ProfileTestRunner(viewModelScope)
+    val profileTests = testRunner.state
+
     fun newProfileId(): String = repository.newProfileId()
 
     fun saveProfile(profile: ProxyProfile) {
@@ -76,6 +79,12 @@ class MainViewModel(
             )
         }
     }
+
+    fun testProfile(profile: ProxyProfile) = testRunner.test(profile)
+
+    fun testAllProfiles() = testRunner.testAll(profiles.value)
+
+    fun cancelProfileTests() = testRunner.cancelAll()
 
     fun setThemeMode(mode: ThemeMode) = update { it.copy(themeMode = mode) }
 

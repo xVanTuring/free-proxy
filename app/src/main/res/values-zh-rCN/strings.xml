@@ -141,6 +141,13 @@
     <string name="profile_test">测试连接</string>
     <string name="profile_test_running">测试中…</string>
     <string name="profile_test_success">代理可用（%1$d 毫秒）</string>
+    <string name="profile_test_all">全部测试</string>
+    <string name="profile_test_stop">停止测试</string>
+    <string name="profile_test_progress">已测试 %1$d/%2$d</string>
+    <string name="profile_sort_latency">按延迟排序</string>
+    <string name="profile_test_short">测试</string>
+    <string name="profile_latency">%1$d 毫秒</string>
+    <string name="profile_unavailable">不可用</string>
 
     <!-- DNS 拦截 -->
     <string name="settings_dns_block">DNS 拦截</string>

@@ -144,6 +144,13 @@
     <string name="profile_test">Test connection</string>
     <string name="profile_test_running">Testing…</string>
     <string name="profile_test_success">Proxy reachable (%1$d ms)</string>
+    <string name="profile_test_all">Test all</string>
+    <string name="profile_test_stop">Stop testing</string>
+    <string name="profile_test_progress">Tested %1$d of %2$d</string>
+    <string name="profile_sort_latency">Sort by latency</string>
+    <string name="profile_test_short">Test</string>
+    <string name="profile_latency">%1$d ms</string>
+    <string name="profile_unavailable">Unavailable</string>
 
     <!-- DNS blocking -->
     <string name="settings_dns_block">DNS blocking</string>

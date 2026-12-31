@@ -10,23 +10,32 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconToggleButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
@@ -37,6 +46,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,8 +65,11 @@ import tech.xvanturing.freeproxy.R
 import tech.xvanturing.freeproxy.data.model.ProxyProfile
 import tech.xvanturing.freeproxy.data.model.ProxyType
 import tech.xvanturing.freeproxy.ui.MainViewModel
+import tech.xvanturing.freeproxy.ui.ProfileTests
 import tech.xvanturing.freeproxy.ui.components.ResponsiveContainer
+import tech.xvanturing.freeproxy.ui.theme.ConnectedGreen
 import tech.xvanturing.freeproxy.vpn.FreeProxyVpnService
+import tech.xvanturing.freeproxy.vpn.proxy.ProxyTestResult
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -68,7 +81,15 @@ fun ProfilesScreen(
 ) {
     val profiles by viewModel.profiles.collectAsStateWithLifecycle()
     val activeProfile by viewModel.activeProfile.collectAsStateWithLifecycle()
+    val tests by viewModel.profileTests.collectAsStateWithLifecycle()
     val context = LocalContext.current
+
+    var sortByLatency by rememberSaveable { mutableStateOf(false) }
+    val listState = rememberLazyListState()
+    // 只在测试全部结束后重新排序，否则测试过程中卡片会不停跳动
+    val orderedProfiles = remember(profiles, sortByLatency, tests.pending.isEmpty()) {
+        if (sortByLatency) tests.sortByLatency(profiles) else profiles
+    }
 
     // 列表铺在悬浮按钮后面，方向键按“上”时系统找不到它，需要显式指定
     val listFocus = remember { FocusRequester() }
@@ -85,20 +106,57 @@ fun ProfilesScreen(
 
     ResponsiveContainer {
     Column(modifier = Modifier.fillMaxSize()) {
-        TopAppBar(title = { Text(stringResource(R.string.profiles_title)) })
+        TopAppBar(
+            title = { Text(stringResource(R.string.profiles_title)) },
+            actions = {
+                if (profiles.isNotEmpty()) {
+                    IconToggleButton(
+                        checked = sortByLatency,
+                        onCheckedChange = {
+                            sortByLatency = it
+                            // 列表默认会跟着原来的首项滚动，排序后要回到最前面
+                            listState.requestScrollToItem(0)
+                        },
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Rounded.Sort,
+                            contentDescription = stringResource(R.string.profile_sort_latency),
+                        )
+                    }
+                    val testing = tests.batch != null
+                    IconButton(
+                        onClick = {
+                            if (testing) viewModel.cancelProfileTests() else viewModel.testAllProfiles()
+                        },
+                    ) {
+                        Icon(
+                            if (testing) Icons.Rounded.Stop else Icons.Rounded.Speed,
+                            contentDescription = stringResource(
+                                if (testing) R.string.profile_test_stop else R.string.profile_test_all,
+                            ),
+                        )
+                    }
+                }
+            },
+        )
+        tests.batch?.let { BatchTestProgress(it) }
         Box(modifier = Modifier.fillMaxSize()) {
             if (profiles.isEmpty()) {
                 EmptyProfiles(modifier = Modifier.padding(listPadding))
             } else {
                 LazyColumn(
+                    state = listState,
                     modifier = Modifier.focusRequester(listFocus).fillMaxSize(),
                     contentPadding = listPadding,
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    items(profiles, key = { it.id }) { profile ->
+                    items(orderedProfiles, key = { it.id }) { profile ->
                         ProfileCard(
                             profile = profile,
                             selected = profile.id == activeProfile?.id,
+                            testing = profile.id in tests.pending,
+                            testResult = tests.resultOf(profile),
+                            onTest = { viewModel.testProfile(profile) },
                             onSelect = {
                                 viewModel.selectProfile(profile.id) {
                                     // 落盘完成后再通知服务热切换；未激活时只改选中项
@@ -177,9 +235,30 @@ fun ProfilesScreen(
 }
 
 @Composable
+private fun BatchTestProgress(progress: ProfileTests.BatchProgress) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.profile_test_progress, progress.completed, progress.total),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        LinearProgressIndicator(
+            progress = { progress.completed.toFloat() / progress.total },
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
 private fun ProfileCard(
     profile: ProxyProfile,
     selected: Boolean,
+    testing: Boolean,
+    testResult: ProxyTestResult?,
+    onTest: () -> Unit,
     onSelect: () -> Unit,
     onEdit: () -> Unit,
     onDuplicate: () -> Unit,
@@ -204,9 +283,9 @@ private fun ProfileCard(
             .focusProperties { right = actionsFocus },
     ) {
         // 窄屏（如 360dp 宽）下一行放不下 Radio + 三个操作按钮 + 地址，
-        // 改为两行：首行放选择/名称/操作，次行缩进放地址与协议徽章。
+        // 改为两行：首行放选择/名称/操作，次行缩进放地址、协议徽章与测试结果。
         Column(
-            modifier = Modifier.padding(start = 8.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+            modifier = Modifier.padding(start = 8.dp, end = 4.dp, top = 8.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 RadioButton(selected = selected, onClick = onSelect)
@@ -241,24 +320,74 @@ private fun ProfileCard(
             }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(start = 48.dp, end = 12.dp),
+                modifier = Modifier.padding(start = 48.dp),
             ) {
-                Text(
-                    text = "${profile.host}:${profile.port}",
-                    style = MaterialTheme.typography.bodySmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    color = if (selected) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    modifier = Modifier.weight(1f, fill = false),
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(
+                        text = "${profile.host}:${profile.port}",
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        color = if (selected) {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    ProtocolBadge(profile.type)
+                }
+                TestButton(
+                    testing = testing,
+                    result = testResult,
+                    selected = selected,
+                    onClick = onTest,
+                    modifier = Modifier.focusProperties { left = cardFocus },
                 )
-                Spacer(Modifier.width(8.dp))
-                ProtocolBadge(profile.type)
             }
         }
+    }
+}
+
+/** 显示上次测试结果，点按重新测试。 */
+@Composable
+private fun TestButton(
+    testing: Boolean,
+    result: ProxyTestResult?,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    // 测试期间不禁用按钮：遥控器的焦点停在上面，禁用会让焦点丢失。重复点击由上层忽略
+    TextButton(onClick = onClick, modifier = modifier) {
+        if (testing) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(16.dp),
+                color = LocalContentColor.current,
+                strokeWidth = 2.dp,
+            )
+            return@TextButton
+        }
+        Text(
+            text = when (result) {
+                is ProxyTestResult.Success ->
+                    stringResource(R.string.profile_latency, result.elapsedMillis)
+                is ProxyTestResult.Failure -> stringResource(R.string.profile_unavailable)
+                null -> stringResource(R.string.profile_test_short)
+            },
+            color = when {
+                result is ProxyTestResult.Failure -> MaterialTheme.colorScheme.error
+                // 选中卡片的底色也是绿的，绿字会看不清
+                selected -> MaterialTheme.colorScheme.onPrimaryContainer
+                result is ProxyTestResult.Success -> ConnectedGreen
+                else -> LocalContentColor.current
+            },
+            maxLines = 1,
+        )
     }
 }
 
