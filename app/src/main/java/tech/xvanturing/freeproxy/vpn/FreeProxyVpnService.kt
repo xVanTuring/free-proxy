@@ -33,6 +33,7 @@ import tech.xvanturing.freeproxy.vpn.proxy.ProxyClient
 import tech.xvanturing.freeproxy.vpn.proxy.SocketProtector
 import tech.xvanturing.freeproxy.vpn.share.LanProxyServer
 import tech.xvanturing.freeproxy.vpn.share.LanShareConfig
+import tech.xvanturing.freeproxy.vpn.share.LanShareService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -133,6 +134,9 @@ class FreeProxyVpnService : VpnService() {
             failWith("未选择可用的代理配置")
             return
         }
+
+        // 启动 FreeProxy 隧道前先停掉独立共享服务，避免与随 VPN 共享抢占同一端口
+        LanShareService.stopImmediately(this)
 
         VpnStateHolder.onConnecting(profile.id, profile.name)
         TunnelLog.service("SERVICE_STARTED")

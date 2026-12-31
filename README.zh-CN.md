@@ -9,8 +9,8 @@ TCP / UDP 会话，再经上游代理转发出去 —— 让本身不支持代�
 
 ## 功能
 
-- **配置管理**：多套 SOCKS5 / HTTP CONNECT / HTTPS / HTTP/2 配置，支持用户名密码认证，可复制、编辑、删除，
-  并可在保存前用真实握手做连通性检测
+- **配置管理**：多套 SOCKS5 / HTTP CONNECT / HTTPS / HTTP/2 配置，支持用户名密码认证，可复制、编辑、删除、
+  不断连切换配置，并可在保存前用真实握手做连通性检测
 - **批量测试**：一次测试全部配置，可随时停止，并按延迟排序
 - **订阅**：添加纯文本代理列表的 `https://` 地址（支持 `ip:port`、`协议://[用户:密码@]ip:port`、
   `ip:port:国家`），测试节点后选一个使用。仅支持 SOCKS5 与 HTTP，手动更新，不内置任何列表
@@ -18,13 +18,15 @@ TCP / UDP 会话，再经上游代理转发出去 —— 让本身不支持代�
   `gost -L http2://:443`）让所有隧道共用一条连接。默认校验证书，可为单条配置允许自签名证书
 - **局域网共享**：同一 Wi-Fi 或热点下的其他设备可以通过手机上的 HTTP / SOCKS5 端口使用
   当前代理（仅 TCP），可设用户名密码，默认关闭
+- **DNS 拦截**：支持按域名（可文件导入或长按日志条目快速加入）或按应用拦截 DNS 查询，
+  并返回可配置的伪造应答 IP
 - **更新检查**：每天最多向 GitHub 查询一次新版本，只提示并跳转到下载页，不自动下载，可关闭
 - **Android TV**：出现在电视桌面上，可以用遥控器操作
 - **分应用代理**：三种模式 —— 全部应用 / 白名单（仅选中走代理）/ 黑名单（选中的绕过）
 - **深色模式**：跟随系统、强制浅色、强制深色，另支持 Android 12+ 动态取色
 - **通知栏状态**：常驻通知实时显示上下行流量，并提供一键断开
 - **活动日志**：实时速率条 + 按事件着色的日志流，记录 DNS 查询与每条连接的结果，
-  并标出是哪个应用发起的
+  并标出是哪个应用发起的；支持搜索、按应用筛选、暂停与 CSV 导出
 - **DNS 解析模式**：每条配置可选让 DNS 走代理（隐私）或本地直连（速度）
 - **平板与大屏**：窗口宽度达到 600dp 时自动切换为侧边导航，内容收窄居中，
   编辑页从全屏改为居中卡片
@@ -32,7 +34,7 @@ TCP / UDP 会话，再经上游代理转发出去 —— 让本身不支持代�
 
 ## 构建
 
-环境要求：JDK 17+、Android SDK Platform 36。
+环境要求：OpenJDK 21、Android SDK Platform 36。
 
 ```bash
 ./gradlew assembleDebug      # 调试包
@@ -114,18 +116,22 @@ Kotlin 实现了一个精简的用户态 TCP/IP 栈，好处是无需 NDK、无 
 
 ## 发布到 F-Droid
 
+FreeProxy 已上架 [F-Droid 官方主仓库](https://f-droid.org/packages/tech.xvanturing.freeproxy/)，
+并启用了**可复现构建（Reproducible Builds）**。
+
 商店素材放在 `fastlane/metadata/android/{en-US,zh-CN}/`，F-Droid 会从本仓库自动抓取
 描述、图标与截图；每次发新版需要新增 `changelogs/<versionCode>.txt`。
 图标改动后跑 `art/render-icon.sh` 重新导出 512×512 的 `images/icon.png`。
 
-上架流程：给版本打好 `vX.Y.Z` tag，把 `fdroid/tech.xvanturing.freeproxy.yml` 复制到
-[fdroiddata](https://gitlab.com/fdroid/fdroiddata) 的 `metadata/` 下并开 merge request。
-合并后由 F-Droid 的构建服务器从源码编译并用他们的 key 签名 —— 也就是说，
-F-Droid 版与自行签名的 APK 互不兼容，不能直接覆盖升级。
+版本更新由 [fdroiddata](https://gitlab.com/fdroid/fdroiddata) 中的 `checkupdates-bot` 自动完成：
+推送 `vX.Y.Z` tag 并在 GitHub Release 上传使用 OpenJDK 21 构建的 `FreeProxy-<versionName>.apk` 后，
+F-Droid 会从源码重新编译并与 GitHub 上的 APK 做可复现性比对，校验通过后直接分发同签名安装包 ——
+因此 F-Droid 版与 GitHub Release 版签名一致，可以直接覆盖升级。
+本仓库的 `fdroid/tech.xvanturing.freeproxy.yml` 仅作为线上元数据的本地参考副本。
 
 ## 测试
 
-`app/src/test/` 下有 88 个单元测试，覆盖更新检查、代理列表的解析与下载、批量测试、HTTPS / HTTP/2 客户端与局域网共享（对接本地测试服务器）、路由补集计算（含边界地址与重叠检查）、
+`app/src/test/` 下有 91 个单元测试，覆盖更新检查、代理列表的解析与下载、批量测试、HTTPS / HTTP/2 客户端与局域网共享（对接本地测试服务器）、路由补集计算（含边界地址与重叠检查）、
 IP/TCP/UDP 包的构造-解析往返、校验和自洽性、序列号回绕比较，
 以及 DNS 报文解析（压缩指针、畸形报文、自指指针的死循环防御）。
 

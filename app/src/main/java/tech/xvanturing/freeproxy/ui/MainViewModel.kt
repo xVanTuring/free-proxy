@@ -11,6 +11,7 @@ import tech.xvanturing.freeproxy.data.model.AppSettings
 import tech.xvanturing.freeproxy.data.model.ProxyProfile
 import tech.xvanturing.freeproxy.data.model.ThemeMode
 import tech.xvanturing.freeproxy.vpn.VpnStateHolder
+import tech.xvanturing.freeproxy.vpn.share.LanShareStateHolder
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -36,6 +37,8 @@ class MainViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT), AppSettings())
 
     val vpnState = VpnStateHolder.state
+
+    val lanShareState = LanShareStateHolder.state
 
     val appVersion: String get() = updateChecker.currentVersion
 

@@ -11,7 +11,7 @@ proxy. Apps with no proxy support of their own end up going through it anyway.
 ## Features
 
 - **Profile management**: multiple SOCKS5 / HTTP CONNECT / HTTPS / HTTP/2 profiles with username/password auth;
-  duplicate, edit and delete, plus a connectivity test that performs a real handshake before saving
+  duplicate, edit and delete, switch profiles without reconnecting, plus a connectivity test that performs a real handshake before saving
 - **Batch testing**: test every profile at once, stop at any time, and sort by latency
 - **Subscriptions**: add the `https://` address of a plain-text proxy list (`ip:port`,
   `scheme://[user:pass@]ip:port` or `ip:port:country`), test its nodes and pick one to use.
@@ -21,6 +21,8 @@ proxy. Apps with no proxy support of their own end up going through it anyway.
   default; each profile can opt in to untrusted (self-signed) ones
 - **LAN sharing**: other devices on the same Wi-Fi or hotspot can use the active proxy through an
   HTTP / SOCKS5 port on the phone (TCP only), with optional username/password. Off by default
+- **DNS blocking**: block DNS queries by domain (including file import or long-pressing a log entry)
+  or by app, returning a configurable response IP
 - **Update check**: asks GitHub for a new release at most once a day and links to the download page;
   nothing is downloaded automatically, and it can be turned off
 - **Android TV**: shows up on the TV home screen and can be operated with a remote
@@ -30,7 +32,8 @@ proxy. Apps with no proxy support of their own end up going through it anyway.
 - **Notification status**: an ongoing notification with live upload/download counters and a
   one-tap disconnect
 - **Activity log**: live throughput bar plus a colour-coded event stream recording DNS lookups
-  and the outcome of every connection, labelled with the app that opened it
+  and the outcome of every connection, labelled with the app that opened it; supports search,
+  app filtering, pause and CSV export
 - **DNS resolution mode**: each profile can send DNS through the proxy (privacy) or resolve
   locally (speed)
 - **Tablets and large screens**: at 600dp of window width the bottom bar becomes a navigation
@@ -40,7 +43,7 @@ proxy. Apps with no proxy support of their own end up going through it anyway.
 
 ## Building
 
-Requires JDK 17+ and Android SDK Platform 36.
+Requires OpenJDK 21 and Android SDK Platform 36.
 
 ```bash
 ./gradlew assembleDebug      # debug build
@@ -136,19 +139,24 @@ installed before upgrading.
 
 ## Publishing to F-Droid
 
+FreeProxy is available on the [official F-Droid repository](https://f-droid.org/packages/tech.xvanturing.freeproxy/)
+with **Reproducible Builds** enabled.
+
 Store assets live in `fastlane/metadata/android/{en-US,zh-CN}/`; F-Droid picks up the
 descriptions, icon and screenshots from this repository automatically. Every release needs a new
 `changelogs/<versionCode>.txt`. After changing the icon, run `art/render-icon.sh` to re-export the
 512×512 `images/icon.png`.
 
-To submit: tag the release as `vX.Y.Z`, then copy `fdroid/tech.xvanturing.freeproxy.yml` into
-`metadata/` in [fdroiddata](https://gitlab.com/fdroid/fdroiddata) and open a merge request. Once
-merged, F-Droid's build server compiles from source and signs with their own key — meaning the
-F-Droid build and any self-signed APK are not upgrade-compatible.
+Updates are automated via `checkupdates-bot` in [fdroiddata](https://gitlab.com/fdroid/fdroiddata):
+once a `vX.Y.Z` tag is pushed and `FreeProxy-<versionName>.apk` (built with OpenJDK 21) is attached
+to the GitHub Release, F-Droid builds from source, verifies reproducibility against the GitHub APK,
+and distributes the identically signed package — so F-Droid and GitHub Release APKs are
+upgrade-compatible. `fdroid/tech.xvanturing.freeproxy.yml` is kept as a local reference copy of the
+upstream metadata.
 
 ## Tests
 
-`app/src/test/` holds 88 unit tests covering the update check, proxy-list parsing and download, batch testing, the HTTPS / HTTP/2 clients and LAN sharing (against local servers), route-complement calculation (including boundary
+`app/src/test/` holds 91 unit tests covering the update check, proxy-list parsing and download, batch testing, the HTTPS / HTTP/2 clients and LAN sharing (against local servers), route-complement calculation (including boundary
 addresses and overlap checks), IP/TCP/UDP packet build-parse round trips, checksum self-consistency,
 sequence-number wraparound comparison, and DNS message parsing (compression pointers, malformed
 messages, and infinite-loop defence against self-referencing pointers).
