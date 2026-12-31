@@ -38,6 +38,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -54,6 +55,8 @@ import tech.xvanturing.freeproxy.ui.screens.LanShareScreen
 import tech.xvanturing.freeproxy.ui.screens.LoggingScreen
 import tech.xvanturing.freeproxy.ui.screens.ProfilesScreen
 import tech.xvanturing.freeproxy.ui.screens.SettingsScreen
+import tech.xvanturing.freeproxy.ui.screens.SubscriptionNodesScreen
+import tech.xvanturing.freeproxy.ui.screens.SubscriptionsScreen
 import tech.xvanturing.freeproxy.vpn.FreeProxyVpnService
 
 /** 底部导航的四个主目的地。 */
@@ -76,8 +79,15 @@ private const val ROUTE_DNS_BLOCK = "dns-blocking"
 
 private const val ROUTE_LAN_SHARE = "lan-share"
 
+private const val ROUTE_SUBSCRIPTIONS = "subscriptions"
+private const val ARG_SUBSCRIPTION_ID = "id"
+
 @Composable
-fun FreeProxyRoot(viewModel: MainViewModel) {
+fun FreeProxyRoot(
+    viewModel: MainViewModel,
+    // 跟随 Activity 而不是单个页面：离开页面后，下载和批量测试仍要继续
+    subscriptionsViewModel: SubscriptionsViewModel = viewModel(factory = SubscriptionsViewModel.Factory),
+) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination
@@ -201,6 +211,9 @@ fun FreeProxyRoot(viewModel: MainViewModel) {
                     ProfilesScreen(
                         viewModel = viewModel,
                         contentPadding = padding,
+                        onOpenSubscriptions = {
+                            navController.navigate(ROUTE_SUBSCRIPTIONS) { launchSingleTop = true }
+                        },
                         fabEnabled = transition.targetState == EnterExitState.Visible,
                     )
                 }
@@ -220,6 +233,26 @@ fun FreeProxyRoot(viewModel: MainViewModel) {
                         onOpenLanShare = {
                             navController.navigate(ROUTE_LAN_SHARE) { launchSingleTop = true }
                         },
+                    )
+                }
+                composable(ROUTE_SUBSCRIPTIONS) {
+                    SubscriptionsScreen(
+                        viewModel = subscriptionsViewModel,
+                        contentPadding = padding,
+                        onBack = { navController.popBackStack() },
+                        onOpen = { id ->
+                            navController.navigate("$ROUTE_SUBSCRIPTIONS/$id") { launchSingleTop = true }
+                        },
+                        fabEnabled = transition.targetState == EnterExitState.Visible,
+                    )
+                }
+                composable("$ROUTE_SUBSCRIPTIONS/{$ARG_SUBSCRIPTION_ID}") { entry ->
+                    SubscriptionNodesScreen(
+                        subscriptionId = entry.arguments?.getString(ARG_SUBSCRIPTION_ID).orEmpty(),
+                        viewModel = subscriptionsViewModel,
+                        mainViewModel = viewModel,
+                        contentPadding = padding,
+                        onBack = { navController.popBackStack() },
                     )
                 }
                 composable(ROUTE_PER_APP) {

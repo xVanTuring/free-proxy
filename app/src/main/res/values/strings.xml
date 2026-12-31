@@ -212,4 +212,38 @@
     <string name="update_ignore">Ignore this version</string>
     <string name="update_later">Later</string>
     <string name="update_no_browser">No browser found. Visit %1$s</string>
+
+    <!-- Subscriptions -->
+    <string name="subscriptions_title">Subscriptions</string>
+    <string name="subscriptions_empty">No subscriptions yet</string>
+    <string name="subscriptions_empty_hint">Add the address of a plain-text proxy list, then test its nodes and pick one to use</string>
+    <string name="subscription_add">Add subscription</string>
+    <string name="subscription_url">List address</string>
+    <string name="subscription_url_hint">Must start with https:// and return plain text, one proxy per line</string>
+    <string name="subscription_url_invalid">Enter a valid https:// address</string>
+    <string name="subscription_name">Name (optional)</string>
+    <string name="subscription_default_type">Protocol for lines that do not specify one</string>
+    <string name="subscription_risk">Public proxies are run by strangers, who can see where you connect and anything unencrypted. Do not sign in or send sensitive data through them.</string>
+    <string name="subscription_update">Update</string>
+    <string name="subscription_updating">Updating…</string>
+    <string name="subscription_never_updated">Not updated yet</string>
+    <string name="subscription_updated_at">Updated %1$s</string>
+    <plurals name="subscription_nodes">
+        <item quantity="one">%1$d node</item>
+        <item quantity="other">%1$d nodes</item>
+    </plurals>
+    <plurals name="subscription_skipped">
+        <item quantity="one">%1$d unsupported line skipped</item>
+        <item quantity="other">%1$d unsupported lines skipped</item>
+    </plurals>
+    <string name="subscription_error_network">Update failed: could not download the list</string>
+    <string name="subscription_error_status">Update failed: the server did not return the list. Check the address</string>
+    <string name="subscription_error_too_large">Update failed: the list is larger than 2 MB</string>
+    <string name="subscription_error_no_nodes">Update failed: no usable nodes found. Make sure the address returns plain text, not a web page</string>
+    <string name="subscription_delete_title">Delete subscription?</string>
+    <string name="subscription_delete_message">“%1$s” and its nodes will be removed. Profiles you already use are kept.</string>
+    <string name="subscription_no_nodes">No nodes</string>
+    <string name="subscription_no_nodes_hint">Go back and update this subscription to download its nodes</string>
+    <string name="node_use">Use</string>
+    <string name="node_selected_toast">%1$s added to profiles and selected</string>
 </resources>
