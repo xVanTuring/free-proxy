@@ -32,11 +32,13 @@
     <plurals name="home_routing_allow">
         <item quantity="one">Vybrána %1$d aplikace</item>
         <item quantity="few">Vybrány %1$d aplikace</item>
+        <item quantity="many">Vybráno %1$d aplikace</item>
         <item quantity="other">Vybráno %1$d aplikací</item>
     </plurals>
     <plurals name="home_routing_disallow">
         <item quantity="one">Mimo proxy: %1$d aplikace</item>
         <item quantity="few">Mimo proxy: %1$d aplikace</item>
+        <item quantity="many">Mimo proxy: %1$d aplikace</item>
         <item quantity="other">Mimo proxy: %1$d aplikací</item>
     </plurals>
 
@@ -79,6 +81,7 @@
     <plurals name="apps_selected">
         <item quantity="one">Vybrána %1$d aplikace</item>
         <item quantity="few">Vybrány %1$d aplikace</item>
+        <item quantity="many">Vybráno %1$d aplikace</item>
         <item quantity="other">Vybráno %1$d aplikací</item>
     </plurals>
     <string name="apps_show_system">Zobrazit systémové aplikace</string>
@@ -174,6 +177,7 @@
     <plurals name="dns_block_apps_selected">
         <item quantity="one">Vybrána %1$d aplikace</item>
         <item quantity="few">Vybrány %1$d aplikace</item>
+        <item quantity="many">Vybráno %1$d aplikace</item>
         <item quantity="other">Vybráno %1$d aplikací</item>
     </plurals>
     <string name="dns_block_apps_only_selected">Jen vybrané</string>
