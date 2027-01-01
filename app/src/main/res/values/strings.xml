@@ -12,6 +12,10 @@
     <string name="status_connecting">Connecting…</string>
     <string name="status_connected">Connected</string>
     <string name="status_error">Error</string>
+    <string name="vpn_no_valid_profile">No valid proxy profile selected</string>
+    <string name="vpn_host_unresolved">Could not resolve the proxy server address: %1$s</string>
+    <string name="vpn_interface_failed">Could not create the VPN interface: %1$s</string>
+    <string name="vpn_interface_denied">The system denied the request to create a VPN interface</string>
     <string name="action_connect">Connect</string>
     <string name="action_disconnect">Disconnect</string>
     <string name="home_no_profile">No profile selected</string>
@@ -151,6 +155,8 @@
     <string name="profile_test">Test connection</string>
     <string name="profile_test_running">Testing…</string>
     <string name="profile_test_success">Proxy reachable (%1$d ms)</string>
+    <string name="profile_test_timeout">Connection timed out. Check the server address and your network connection.</string>
+    <string name="profile_test_host_unresolved">Could not resolve the server address: %1$s</string>
 
     <!-- DNS blocking -->
     <string name="settings_dns_block">DNS blocking</string>
