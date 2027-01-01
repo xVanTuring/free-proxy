@@ -12,6 +12,10 @@
     <string name="status_connecting">连接中…</string>
     <string name="status_connected">已连接</string>
     <string name="status_error">出错</string>
+    <string name="vpn_no_valid_profile">未选择可用的代理配置</string>
+    <string name="vpn_host_unresolved">无法解析代理服务器地址：%1$s</string>
+    <string name="vpn_interface_failed">建立 VPN 接口失败：%1$s</string>
+    <string name="vpn_interface_denied">系统拒绝建立 VPN 接口</string>
     <string name="action_connect">连接</string>
     <string name="action_disconnect">断开</string>
     <string name="home_no_profile">未选择配置</string>
@@ -148,6 +152,8 @@
     <string name="profile_test">测试连接</string>
     <string name="profile_test_running">测试中…</string>
     <string name="profile_test_success">代理可用（%1$d 毫秒）</string>
+    <string name="profile_test_timeout">连接超时，请检查地址与网络</string>
+    <string name="profile_test_host_unresolved">无法解析服务器地址：%1$s</string>
 
     <!-- DNS 拦截 -->
     <string name="settings_dns_block">DNS 拦截</string>

@@ -1,6 +1,8 @@
 package tech.xvanturing.freeproxy.vpn.proxy
 
 import android.os.SystemClock
+import tech.xvanturing.freeproxy.AppContainer
+import tech.xvanturing.freeproxy.R
 import tech.xvanturing.freeproxy.data.model.ProxyProfile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
@@ -41,8 +43,13 @@ object ProxyTester {
     }
 
     suspend fun test(profile: ProxyProfile): ProxyTestResult = withContext(Dispatchers.IO) {
-        if (profile.host.isBlank()) return@withContext ProxyTestResult.Failure("请先填写服务器地址")
-        if (profile.port !in 1..65535) return@withContext ProxyTestResult.Failure("端口不合法")
+        val resources = AppContainer.resources
+        if (profile.host.isBlank()) {
+            return@withContext ProxyTestResult.Failure(resources.getString(R.string.error_host_required))
+        }
+        if (profile.port !in 1..65535) {
+            return@withContext ProxyTestResult.Failure(resources.getString(R.string.error_port_invalid))
+        }
 
         val startedAt = SystemClock.elapsedRealtime()
         try {
@@ -57,9 +64,9 @@ object ProxyTester {
             }
             ProxyTestResult.Success(SystemClock.elapsedRealtime() - startedAt)
         } catch (e: TimeoutCancellationException) {
-            ProxyTestResult.Failure("连接超时，请检查地址与网络")
+            ProxyTestResult.Failure(resources.getString(R.string.profile_test_timeout))
         } catch (e: UnknownHostException) {
-            ProxyTestResult.Failure("无法解析服务器地址：${profile.host}")
+            ProxyTestResult.Failure(resources.getString(R.string.profile_test_host_unresolved, profile.host))
         } catch (e: Exception) {
             ProxyTestResult.Failure(e.message ?: e.javaClass.simpleName)
         }

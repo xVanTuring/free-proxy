@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FreeProxy</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Domů</string>
+    <string name="nav_configs">Profily</string>
+    <string name="nav_settings">Nastavení</string>
+
+    <!-- Home -->
+    <string name="status_disconnected">Odpojeno</string>
+    <string name="status_connecting">Připojování…</string>
+    <string name="status_connected">Připojeno</string>
+    <string name="status_error">Chyba</string>
+    <string name="vpn_no_valid_profile">Není vybrán platný profil proxy</string>
+    <string name="vpn_host_unresolved">Nepodařilo se zjistit IP adresu proxy serveru %1$s</string>
+    <string name="vpn_interface_failed">Nepodařilo se vytvořit rozhraní VPN: %1$s</string>
+    <string name="vpn_interface_denied">Systém nepovolil vytvoření rozhraní VPN</string>
+    <string name="action_connect">Připojit</string>
+    <string name="action_disconnect">Odpojit</string>
+    <string name="home_no_profile">Není vybrán žádný profil</string>
+    <string name="home_no_profile_hint">Nejprve přidejte profil proxy</string>
+    <string name="home_select_profile">Vybrat profil</string>
+    <string name="home_active_profile">Aktivní profil</string>
+    <string name="home_upload">Odesláno</string>
+    <string name="home_download">Staženo</string>
+    <string name="home_connections">Spojení</string>
+    <string name="home_routing">Směrování</string>
+    <string name="home_routing_all">Všechny aplikace</string>
+    <string name="home_lan_share_active">Samostatné sdílení v místní síti</string>
+    <string name="home_lan_share_summary">Port %1$d · ↑ %2$s  ↓ %3$s</string>
+    <plurals name="home_routing_allow">
+        <item quantity="one">Jen %1$d aplikace</item>
+        <item quantity="few">Jen %1$d aplikace</item>
+        <item quantity="other">Jen %1$d aplikací</item>
+    </plurals>
+    <plurals name="home_routing_disallow">
+        <item quantity="one">Mimo proxy: %1$d aplikace</item>
+        <item quantity="few">Mimo proxy: %1$d aplikace</item>
+        <item quantity="other">Mimo proxy: %1$d aplikací</item>
+    </plurals>
+
+    <!-- Profiles -->
+    <string name="profiles_title">Profily proxy</string>
+    <string name="profiles_empty">Zatím nemáte žádné profily</string>
+    <string name="profiles_empty_hint">Tlačítkem + přidáte proxy typu SOCKS5, HTTP, HTTPS nebo HTTP/2</string>
+    <string name="profile_add">Přidat profil</string>
+    <string name="profile_edit">Upravit profil</string>
+    <string name="profile_name">Název</string>
+    <string name="profile_type">Protokol</string>
+    <string name="profile_host">Server</string>
+    <string name="profile_port">Port</string>
+    <string name="profile_auth">Ověření identity</string>
+    <string name="profile_username">Uživatelské jméno</string>
+    <string name="profile_password">Heslo</string>
+    <string name="profile_udp">Přeposílat UDP přes SOCKS5</string>
+    <string name="profile_udp_hint">Proxy musí podporovat příkaz UDP ASSOCIATE. Po vypnutí se pakety UDP zahodí a dotazy DNS se odešlou přes TCP.</string>
+    <string name="profile_insecure_tls">Povolit nedůvěryhodné certifikáty</string>
+    <string name="profile_insecure_tls_hint">Pro vlastní proxy s certifikátem, který jste si sami podepsali. Přenos zůstane šifrovaný, ale někdo na trase se může vydávat za proxy a přečíst si vaše přihlašovací údaje.</string>
+    <string name="profile_in_use">Používá se</string>
+    <string name="profile_switched_toast">Přepnuto na profil „%1$s“</string>
+    <string name="profile_delete_title">Smazat profil?</string>
+    <string name="profile_delete_message">Profil „%1$s“ se trvale smaže.</string>
+    <string name="profile_duplicate">Duplikovat profil</string>
+    <string name="error_name_required">Zadejte název</string>
+    <string name="error_host_required">Zadejte adresu serveru</string>
+    <string name="error_port_invalid">Zadejte port v rozsahu 1 až 65535</string>
+
+    <!-- Apps -->
+    <string name="apps_title">Proxy pro aplikace</string>
+    <string name="apps_mode">Režim</string>
+    <string name="apps_mode_all">Všechny</string>
+    <string name="apps_mode_allow">Jen vybrané</string>
+    <string name="apps_mode_disallow">Výjimky</string>
+    <string name="apps_mode_all_desc">Všechny aplikace používají proxy</string>
+    <string name="apps_mode_allow_desc">Proxy používají jen vybrané aplikace</string>
+    <string name="apps_mode_disallow_desc">Vybrané aplikace se připojují přímo bez proxy</string>
+    <string name="apps_search">Hledat aplikace</string>
+    <plurals name="apps_selected">
+        <item quantity="one">Vybrána %1$d aplikace</item>
+        <item quantity="few">Vybrány %1$d aplikace</item>
+        <item quantity="other">Vybráno %1$d aplikací</item>
+    </plurals>
+    <string name="apps_show_system">Zobrazit systémové aplikace</string>
+    <string name="apps_select_all">Vybrat vše</string>
+    <string name="apps_clear">Zrušit výběr</string>
+    <string name="apps_restart_hint">Změny se projeví po opětovném připojení</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Nastavení</string>
+    <string name="settings_appearance">Vzhled</string>
+    <string name="settings_theme">Motiv</string>
+    <string name="settings_theme_system">Podle systému</string>
+    <string name="settings_theme_light">Světlý</string>
+    <string name="settings_theme_dark">Tmavý</string>
+    <string name="settings_dynamic_color">Dynamické barvy</string>
+    <string name="settings_dynamic_color_desc">Použít barvy z tapety (Android 12 a novější)</string>
+    <string name="settings_network">Síť</string>
+    <string name="settings_dns">Server DNS</string>
+    <string name="settings_mtu">MTU</string>
+    <string name="settings_ipv6">Blokovat IPv6</string>
+    <string name="settings_ipv6_desc">V tunelu zachytit a zahodit všechny pakety IPv6, aby neprošly mimo proxy</string>
+    <string name="settings_bypass_lan">Vynechat soukromé sítě</string>
+    <string name="settings_bypass_lan_desc">V místní síti se připojovat přímo bez proxy</string>
+    <string name="settings_auto_start">Spustit při startu zařízení</string>
+    <string name="settings_auto_start_desc">Po restartu se znovu připojit pomocí posledního profilu</string>
+    <string name="settings_about">O aplikaci</string>
+    <string name="settings_version">Verze</string>
+    <string name="settings_reset">Obnovit výchozí nastavení</string>
+
+    <!-- Notification -->
+    <string name="notif_channel_name">Stav VPN</string>
+    <string name="notif_channel_desc">Zobrazuje stav tunelu a objem přenesených dat</string>
+    <string name="notif_connected_title">Připojeno · %1$s</string>
+    <string name="notif_connecting_title">Připojování…</string>
+    <string name="notif_traffic">↑ %1$s   ↓ %2$s</string>
+    <string name="notif_action_stop">Odpojit</string>
+    <string name="notif_lan_channel_name">Sdílení v místní síti</string>
+    <string name="notif_lan_channel_desc">Zobrazuje stav samostatného sdílení proxy v místní síti a objem přenesených dat</string>
+    <string name="notif_lan_running_title">Sdílení v místní síti · port %1$d</string>
+    <string name="notif_lan_starting_title">Spouštění sdílení v místní síti…</string>
+    <string name="notif_lan_action_stop">Zastavit</string>
+
+    <!-- Common -->
+    <string name="save">Uložit</string>
+    <string name="cancel">Zrušit</string>
+    <string name="delete">Smazat</string>
+
+    <!-- Logging -->
+    <string name="nav_logging">Protokol</string>
+    <string name="log_title">Protokol</string>
+    <string name="log_clear">Vymazat protokol</string>
+    <string name="log_empty">Zatím žádná aktivita</string>
+    <string name="log_empty_hint">Po připojení se tu zobrazí dotazy DNS a jednotlivá spojení</string>
+    <string name="log_scroll_to_bottom">Přejít na nejnovější záznam</string>
+    <string name="log_search">Hledat v protokolu</string>
+    <string name="log_filter_all">Všechny aplikace</string>
+    <string name="log_pause">Pozastavit záznam</string>
+    <string name="log_resume">Pokračovat v záznamu</string>
+    <string name="log_export">Exportovat do CSV</string>
+    <string name="log_export_success">Protokol byl exportován</string>
+    <string name="log_export_failed">Export se nezdařil</string>
+    <string name="log_no_match">Žádné odpovídající záznamy</string>
+    <string name="log_filter_title">Filtrovat podle aplikace</string>
+    <string name="log_filter_more">Další</string>
+    <string name="log_block_domain">Blokovat %1$s</string>
+    <string name="log_block_domain_exists">Doména už je na seznamu blokovaných domén</string>
+    <string name="log_block_domain_added">Doména %1$s byla přidána na seznam blokovaných domén</string>
+
+    <!-- DNS resolution -->
+    <string name="profile_dns_mode">Překlad doménových jmen</string>
+    <string name="dns_mode_proxy">Přes proxy</string>
+    <string name="dns_mode_direct">Přímo</string>
+    <string name="dns_mode_proxy_desc">Dotazy se odesílají přes proxy, takže v místní síti nejsou vidět</string>
+    <string name="dns_mode_direct_desc">Přímé odesílání dotazů je rychlejší, ale dotazy jsou v místní síti vidět</string>
+
+    <!-- Connectivity check -->
+    <string name="profile_test">Otestovat připojení</string>
+    <string name="profile_test_running">Probíhá test…</string>
+    <string name="profile_test_success">Proxy je dostupná (%1$d ms)</string>
+    <string name="profile_test_timeout">Vypršel časový limit připojení. Zkontrolujte adresu serveru a připojení k síti.</string>
+    <string name="profile_test_host_unresolved">Nepodařilo se zjistit IP adresu serveru %1$s</string>
+
+    <!-- DNS blocking -->
+    <string name="settings_dns_block">Blokování DNS</string>
+    <string name="dns_block_title">Blokování DNS</string>
+    <string name="dns_block_enable">Blokovat dotazy DNS</string>
+    <string name="dns_block_enable_desc">Dotazy, na které se vztahují pravidla, vyřídit přímo v zařízení a dál je nepřeposílat</string>
+    <string name="dns_block_response_ip">IP adresa v odpovědi</string>
+    <string name="dns_block_response_ip_desc">U blokovaných dotazů na záznam typu A se vrátí tato adresa</string>
+    <string name="dns_block_invalid_ip">Zadejte platnou adresu IPv4</string>
+    <string name="dns_block_apps">Aplikace</string>
+    <string name="dns_block_apps_desc">Všechny dotazy DNS z vybraných aplikací se zablokují</string>
+    <plurals name="dns_block_apps_selected">
+        <item quantity="one">Vybrána %1$d aplikace</item>
+        <item quantity="few">Vybrány %1$d aplikace</item>
+        <item quantity="other">Vybráno %1$d aplikací</item>
+    </plurals>
+    <string name="dns_block_apps_only_selected">Jen vybrané</string>
+    <string name="dns_block_domains">Domény</string>
+    <string name="dns_block_domains_hint">Pravidlo example.com platí i pro subdomény. Pravidlo *.example.com platí jen pro subdomény.</string>
+    <string name="dns_block_domain_add">Přidat doménu</string>
+    <string name="dns_block_domain_input">example.com nebo *.example.com</string>
+    <string name="dns_block_domain_empty">Zatím žádná pravidla pro domény</string>
+    <string name="dns_block_domain_source">Zdroj: %1$s</string>
+    <string name="dns_block_import">Importovat ze souboru</string>
+    <string name="dns_block_import_success">Počet importovaných domén: %1$d</string>
+    <string name="dns_block_import_failed">Import se nezdařil</string>
+    <string name="dns_block_restart_hint">Změny se projeví po opětovném připojení</string>
+    <string name="dns_block_on">Zapnuto</string>
+    <string name="dns_block_off">Vypnuto</string>
+
+    <!-- Auto stop -->
+    <string name="settings_stop_on_loss">Automaticky zastavit</string>
+    <string name="settings_stop_on_loss_desc">Při ztrátě připojení k síti zastavit tunel</string>
+    <string name="settings_per_app">Proxy pro aplikace</string>
+
+    <!-- LAN sharing -->
+    <string name="lan_share_title">Sdílení v místní síti</string>
+    <string name="lan_share_direct_enable">Sdílet připojení zařízení samostatně</string>
+    <string name="lan_share_direct_enable_desc">Sdílet aktuální připojení zařízení nebo jinou aktivní VPN bez spuštění VPN ve FreeProxy</string>
+    <string name="lan_share_direct_vpn_active">VPN ve FreeProxy je aktivní. Zapněte sdílení přes VPN níže.</string>
+    <string name="lan_share_enable">Sdílet při připojení k VPN ve FreeProxy</string>
+    <string name="lan_share_enable_desc">Když je VPN ve FreeProxy připojená, mohou aktivní proxy používat i další zařízení ve stejné síti Wi-Fi nebo na stejném hotspotu</string>
+    <string name="lan_share_port">Port</string>
+    <string name="lan_share_auth">Ověření identity</string>
+    <string name="lan_share_auth_none">Bez ověření. Připojit se může kterékoli zařízení ve stejné síti.</string>
+    <string name="lan_share_auth_hint">Pokud necháte uživatelské jméno prázdné, ověření se vypne</string>
+    <string name="lan_share_address">Adresa proxy</string>
+    <string name="lan_share_address_hint">Na druhém zařízení nastavte proxy typu HTTP nebo SOCKS5 na jednu z těchto adres. Podporován je jen protokol TCP.</string>
+    <string name="lan_share_direct_hint">Pokud sdílíte jinou VPN, zkontrolujte, že povoluje připojení k místní síti a že z ní není aplikace FreeProxy vyloučena.</string>
+    <string name="lan_share_no_address">Zařízení není připojeno k místní síti</string>
+    <string name="lan_share_inactive">Spusťte samostatné sdílení nebo se připojte k VPN ve FreeProxy</string>
+    <string name="lan_share_summary_on">Zapnuto · port %1$d</string>
+    <string name="lan_share_summary_direct">Samostatné sdílení · port %1$d</string>
+    <string name="lan_share_start_failed">Na portu %1$d nelze naslouchat: %2$s</string>
+
+    <!-- Updates -->
+    <string name="update_check">Vyhledat aktualizace</string>
+    <string name="update_checking">Vyhledávání…</string>
+    <string name="update_up_to_date">Máte nejnovější verzi</string>
+    <string name="update_failed">Kontrola se nezdařila. Zkuste to znovu.</string>
+    <string name="update_auto">Automaticky vyhledávat aktualizace</string>
+    <string name="update_auto_desc">Při otevření aplikace se nejvýše jednou denně ověří dostupnost nové verze na GitHubu. Nic se nestahuje.</string>
+    <string name="update_available_title">Je dostupná verze %1$s</string>
+    <string name="update_available_text">Máte verzi %1$s. Novou verzi si můžete stáhnout na GitHubu v sekci Releases.</string>
+    <string name="update_open_page">Otevřít stránku</string>
+    <string name="update_ignore">Přeskočit tuto verzi</string>
+    <string name="update_later">Později</string>
+    <string name="update_no_browser">Prohlížeč nebyl nalezen. Přejděte na %1$s</string>
+</resources>

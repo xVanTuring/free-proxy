@@ -1,6 +1,7 @@
 package tech.xvanturing.freeproxy
 
 import android.content.Context
+import android.content.res.Resources
 import tech.xvanturing.freeproxy.data.AppListRepository
 import tech.xvanturing.freeproxy.data.ProxyRepository
 import tech.xvanturing.freeproxy.data.UpdateChecker
@@ -14,6 +15,8 @@ import tech.xvanturing.freeproxy.data.UpdateChecker
 object AppContainer {
 
     private lateinit var appContext: Context
+
+    val resources: Resources get() = appContext.resources
 
     val proxyRepository: ProxyRepository by lazy { ProxyRepository(appContext) }
 

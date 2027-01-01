@@ -131,7 +131,7 @@ class FreeProxyVpnService : VpnService() {
     private suspend fun startTunnelLocked() {
         val (profile, settings) = AppContainer.proxyRepository.snapshot()
         if (profile == null || profile.host.isBlank()) {
-            failWith("未选择可用的代理配置")
+            failWith(getString(R.string.vpn_no_valid_profile))
             return
         }
 
@@ -149,14 +149,14 @@ class FreeProxyVpnService : VpnService() {
                 InetSocketAddress(InetAddress.getByName(profile.host), profile.port)
             }
         } catch (e: Exception) {
-            failWith("无法解析代理服务器地址：${profile.host}")
+            failWith(getString(R.string.vpn_host_unresolved, profile.host))
             return
         }
 
         val tunInterface = try {
             buildTunInterface(profile, settings)
         } catch (e: Exception) {
-            failWith("建立 VPN 接口失败：${e.message}")
+            failWith(getString(R.string.vpn_interface_failed, e.message))
             return
         }
 
@@ -290,7 +290,7 @@ class FreeProxyVpnService : VpnService() {
 
         applyPerAppRules(builder, settings)
 
-        return builder.establish() ?: error("系统拒绝建立 VPN 接口")
+        return builder.establish() ?: error(getString(R.string.vpn_interface_denied))
     }
 
     /**
