@@ -30,9 +30,9 @@
     <string name="home_lan_share_active">Samostatné sdílení v místní síti</string>
     <string name="home_lan_share_summary">Port %1$d · ↑ %2$s  ↓ %3$s</string>
     <plurals name="home_routing_allow">
-        <item quantity="one">Jen %1$d aplikace</item>
-        <item quantity="few">Jen %1$d aplikace</item>
-        <item quantity="other">Jen %1$d aplikací</item>
+        <item quantity="one">Vybrána %1$d aplikace</item>
+        <item quantity="few">Vybrány %1$d aplikace</item>
+        <item quantity="other">Vybráno %1$d aplikací</item>
     </plurals>
     <plurals name="home_routing_disallow">
         <item quantity="one">Mimo proxy: %1$d aplikace</item>
@@ -73,7 +73,7 @@
     <string name="apps_mode_allow">Jen vybrané</string>
     <string name="apps_mode_disallow">Výjimky</string>
     <string name="apps_mode_all_desc">Všechny aplikace používají proxy</string>
-    <string name="apps_mode_allow_desc">Proxy používají jen vybrané aplikace</string>
+    <string name="apps_mode_allow_desc">Proxy používají jen vybrané aplikace. Pokud žádnou nevyberete, budou ji používat všechny aplikace kromě FreeProxy.</string>
     <string name="apps_mode_disallow_desc">Vybrané aplikace se připojují přímo bez proxy</string>
     <string name="apps_search">Hledat aplikace</string>
     <plurals name="apps_selected">
@@ -151,7 +151,7 @@
     <string name="profile_dns_mode">Překlad doménových jmen</string>
     <string name="dns_mode_proxy">Přes proxy</string>
     <string name="dns_mode_direct">Přímo</string>
-    <string name="dns_mode_proxy_desc">Dotazy se odesílají přes proxy, takže v místní síti nejsou vidět</string>
+    <string name="dns_mode_proxy_desc">Dotazy DNS se odesílají přes proxy.</string>
     <string name="dns_mode_direct_desc">Přímé odesílání dotazů je rychlejší, ale dotazy jsou v místní síti vidět</string>
 
     <!-- Connectivity check -->
